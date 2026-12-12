@@ -24,8 +24,8 @@ jobs:
           ls -la "$SRC"
           cp -a "$SRC"/. .
           rm -f "$ZIP"
-          rm -f .github/workflows/extract.yml
-          if [ -f .github/workflows/render.yml ]; then sed -i '/cache: npm/d' .github/workflows/render.yml; grep -n "cache" .github/workflows/render.yml || echo "cache line removed"; fi
+          if [ -f .github/workflows/render.yml ]; then sed -i '/cache: npm/d' .github/workflows/render.yml; mv .github/workflows/render.yml ./render-workflow.yml; echo "render-workflow.yml ready"; grep -n "cache" render-workflow.yml || echo "cache line removed"; fi
+          for f in .github/workflows/*; do case "$f" in .github/workflows/extract.yml) ;; *) echo "other workflow: $f"; mv "$f" "./$(basename "$f").workflow" ;; esac; done
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -A
