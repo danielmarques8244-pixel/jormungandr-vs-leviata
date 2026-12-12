@@ -1,10 +1,20 @@
 {
-  "name": "video-jormungandr-vs-leviata",
+  "name": "video-jormungandr-vs-leviata-refeito",
   "version": "1.0.0",
   "license": "MIT",
-  "description": "Jörmungandr vs Leviatã — vídeo 2D 1080x1920, animeStudio, GitHub Actions",
+  "type": "module",
+  "description": "Jörmungandr vs Leviatã refeito — serpentes segmentadas por código, animeStudio, 1080x1920 30fps 74s sem áudio",
+  "scripts": {
+    "build": "node build-shots.mjs",
+    "validate": "node validate-scenes.mjs",
+    "frames": "node render-frames.mjs",
+    "render": "./render-all.sh && ./assemble.sh"
+  },
   "dependencies": {
-    "@anime-studio/core": "^0.6.2",
-    "@anime-studio/kit": "^0.6.2"
+    "@anime-studio/core": "0.6.2",
+    "@resvg/resvg-js": "^2.6.2"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

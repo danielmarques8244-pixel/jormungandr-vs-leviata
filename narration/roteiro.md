@@ -1,20 +1,23 @@
-# Narração eletrizante — Jörmungandr vs Leviatã
+# Roteiro — Jörmungandr vs Leviatã (refeito, 74 s)
 
-Voz enérgica pt-BR, speed ~120, desde o cartão de confronto.
-Gerar um MP3 por fala em `audio_eletrizante/` (nomes em falas.json), depois `python3 mix-audio.py`.
+Narração eletrizante desde o cartão. Cada fala descreve a ação que acontece na tela naquele shot.
 
-- **shot00a** (0.3s): Jörmungandr contra Leviatã! Batalha de feras!
-- **shot00b** (5.3s): Jörmungandr, a serpente que abraça o mundo!
-- **shot00c** (7.8s): Leviatã, o terror que dorme no abismo!
-- **shot01** (10.3s): O oceano inteiro se ergue em ondas colossais!
-- **shot02** (15.3s): A serpente morde e o veneno escurece o mar!
-- **shot03** (20.3s): Leviatã responde com mandíbulas de pesadelo!
-- **shot04** (25.3s): Escamas gigantes colidem como continentes!
-- **shot05** (33.3s): Jörmungandr enrola o corpo ao redor da fera!
-- **shot06** (38.8s): Leviatã ferve o mar com o próprio hálito!
-- **shot07** (43.8s): Navios somem só com o rastro dos dois!
-- **shot08** (48.8s): A serpente do mundo aperta sem piedade!
-- **shot09** (53.8s): Mas o abismo é a casa do Leviatã!
-- **shot10** (58.8s): Uma mordida final rasga a escuridão!
-- **shot11** (63.8s): Leviatã vence e o abismo volta a dormir!
-- **shot12** (68.8s): Quem nada nesse mar? Comenta a próxima batalha!
+| Shot | Início da fala | Fala | Ação na tela |
+|---|---|---|---|
+| shot00a | 0.3s | Jörmungandr contra Leviatã! Batalha de feras! | Cartão VS: verde cima/vermelho baixo, serpentes enroladas, slam do VS |
+| shot00b | 5.3s | Jörmungandr, a serpente que abraça o mundo! | Jörmungandr enrolada em anel + barras de poder |
+| shot00c | 7.8s | Leviatã, o terror que dorme no abismo! | Leviatã enrolado em anel + barras de poder |
+| shot01 | 10.3s | O oceano inteiro se ergue em ondas colossais! | As duas emergem do mar, onda-parede sobe, navios ao fundo |
+| shot02 | 15.3s | A serpente morde e o veneno escurece o mar! | Mordida da Jörmungandr; veneno verde escurece a água |
+| shot03 | 20.3s | Leviatã responde com mandíbulas de pesadelo! | Mandíbula gigante do Leviatã fecha; Jörmungandr desvia |
+| shot04 | 25.3s | Escamas gigantes colidem como continentes! | Cabeças colidem 2x, onda gigante, choque |
+| shot05 | 33.3s | Jörmungandr enrola o corpo ao redor da fera! | Corpo da Jörmungandr enrola em anéis ao redor do Leviatã |
+| shot06 | 38.8s | Leviatã ferve o mar com o próprio hálito! | Hálito laranja ferve a água, vapor sobe, veneno evapora |
+| shot07 | 43.8s | Navios somem só com o rastro dos dois! | Onda gigante vira 3 navios no rastro das feras |
+| shot08 | 48.8s | A serpente do mundo aperta sem piedade! | Anéis apertam, Leviatã espremido |
+| shot09 | 53.8s | Mas o abismo é a casa do Leviatã! | Leviatã mergulha, some e emerge rompendo os anéis |
+| shot10 | 58.8s | Uma mordida final rasga a escuridão! | No escuro, mordida final no pescoço da Jörmungandr |
+| shot11 | 63.8s | Leviatã vence e o abismo volta a dormir! | Leviatã erguido rugindo; Jörmungandr afundada em anel |
+| shot12 | 68.8s | Quem nada nesse mar? Comenta a próxima batalha! | CTA pulsando + Leviatã vitorioso |
+
+CTA final na tela: **COMENTA A PRÓXIMA BATALHA!**

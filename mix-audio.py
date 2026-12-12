@@ -1,49 +1,64 @@
 #!/usr/bin/env python3
-"""Mixa narração eletrizante (desde o cartão) + SFX no render sem áudio.
-Espera: jormungandr-vs-leviata-final.mp4, audio_eletrizante/s00a.mp3..s12.mp3 (+s13-cta.mp3
-opcional) e sfx/*.wav. Saída: jormungandr-vs-leviata-com-audio.mp4 (76,97s, final
-estendido com CTA) e jormungandr-vs-leviata-leve.mp4 (~8-11 MB, faststart).
-Trilha única 48kHz stereo, duração travada — nunca o congelamento de
-2026-12-12 (áudio em rates misturados esticando o concat)."""
-import subprocess, os, sys
-PROJ = os.path.dirname(os.path.abspath(__file__))
-VIDEO = os.path.join(PROJ, "jormungandr-vs-leviata-final.mp4")
-NARR = os.path.join(PROJ, "audio_eletrizante")
-SFX = os.path.join(PROJ, "sfx")
-OUT = os.path.join(PROJ, "jormungandr-vs-leviata-com-audio.mp4")
-LEVE = os.path.join(PROJ, "jormungandr-vs-leviata-leve.mp4")
-TOTAL, EXT = 76.966667, 2.966667
-offsets = {"s00a":0.3,"s00b":5.3,"s00c":7.8,"s01":10.3,"s02":15.3,"s03":20.3,"s04":25.3,"s05":33.3,"s06":38.8,"s07":43.8,"s08":48.8,"s09":53.8,"s10":58.8,"s11":63.8,"s12":68.8}
-narr = [(k, v) for k, v in offsets.items() if os.path.exists(os.path.join(NARR, k + ".mp3"))]
-if os.path.exists(os.path.join(NARR, "s13-cta.mp3")): narr.append(("s13-cta", 74.3))
-if not narr: sys.exit("sem narração em audio_eletrizante/ — gere os MP3 a partir de narration/falas.json")
-sfx = [("impact",1.4,0.55),("thunder",1.4,0.35),("whoosh",5.2,0.25),("chime",7.7,0.3),
- ("impact",11.9,0.5),("impact",16.9,0.55),("impact",21.9,0.55),("explosion",28.2,0.7),
- ("shockwave",31.6,0.5),("hum",33.6,0.3),("impact",41.1,0.55),("impact",44.5,0.65),
- ("explosion",50.0,0.7),("explosion",55.6,0.8),("thunder",62.1,0.35),("impact",65.0,0.65),
- ("chime",68.8,0.35),("impact",74.1,0.5),("chime",74.3,0.28)]
-sfx = [(n,t,v) for n,t,v in sfx if os.path.exists(os.path.join(SFX, n + ".wav"))]
-inputs = ["-i", VIDEO]
-for name, _ in narr: inputs += ["-i", os.path.join(NARR, name + ".mp3")]
-sfx_names = sorted(set(n for n, _, _ in sfx)); sfx_idx = {}
-for name in sfx_names:
-    sfx_idx[name] = len(inputs) // 2; inputs += ["-i", os.path.join(SFX, name + ".wav")]
-fc = [f"[0:v]tpad=stop_mode=clone:stop_duration={EXT},fps=30,format=yuv420p[v]"]
-labels = []
-for i, (name, t) in enumerate(narr):
-    ms = int(t * 1000)
-    fc.append(f"[{i+1}:a]aresample=48000,aformat=channel_layouts=stereo,adelay={ms}|{ms},volume=1.15[a{i}]")
-    labels.append(f"[a{i}]")
-for j, (name, t, v) in enumerate(sfx):
-    ms = int(t * 1000)
-    fc.append(f"[{sfx_idx[name]}:a]aresample=48000,aformat=channel_layouts=stereo,adelay={ms}|{ms},volume={v}[s{j}]")
+"""Mix opcional narração+SFX sobre o render SEM áudio (74 s).
+
+SEM cauda congelada: nada de tpad/clone. O áudio é aparado/preenchido
+para exatamente 74,000 s (apad+atrim) e o vídeo não é esticado.
+Narração: audio_eletrizante/s00a.mp3 ... s12.mp3 (ver narration/falas.json).
+SFX: rode synth-sfx.py antes. Saída: jormungandr-vs-leviata-com-audio.mp4
+"""
+import json, os, subprocess, sys
+
+VIDEO = "jormungandr-vs-leviata-final.mp4"
+OUT = "jormungandr-vs-leviata-com-audio.mp4"
+# SFX cravados nos impactos (tempo absoluto, arquivo, volume)
+SFX = [
+    (1.45, "sfx/impact.wav", 0.9),   # slam do VS
+    (12.7, "sfx/thunder.wav", 0.7),  # ondas colossais
+    (16.72, "sfx/bite.wav", 1.0),    # mordida venenosa (shot02+1.72)
+    (22.1, "sfx/bite.wav", 1.0),     # mandíbula (shot03+2.1)
+    (27.2, "sfx/impact.wav", 1.0),   # colisão 1
+    (29.7, "sfx/impact.wav", 1.0),   # colisão 2
+    (35.85, "sfx/coil.wav", 0.9),    # anéis fecham (shot05+2.85)
+    (40.0, "sfx/steam.wav", 0.9),    # hálito ferve (shot06+1.5)
+    (45.9, "sfx/wave.wav", 0.9),     # onda dos navios
+    (51.45, "sfx/coil.wav", 1.0),    # aperto (shot08+2.95)
+    (57.45, "sfx/splash.wav", 1.0),  # emergência (shot09+3.95)
+    (60.78, "sfx/bite.wav", 1.0),    # mordida final (shot10+2.28)
+    (64.7, "sfx/roar.wav", 0.9),     # Leviatã vence
+]
+falas = json.load(open("narration/falas.json"))
+missing = [f["arquivo"] for f in falas if not os.path.exists(f["arquivo"])]
+if missing:
+    sys.exit(f"Faltam narrações: {missing} (gere a partir de narration/roteiro.md)")
+if not os.path.exists(VIDEO):
+    sys.exit(f"Falta {VIDEO}: rode ./render-all.sh && ./assemble.sh")
+
+inputs, filters, labels = ["-i", VIDEO], [], []
+for i, f in enumerate(falas, 1):
+    inputs += ["-i", f["arquivo"]]
+    ms = int(f["offset_s"] * 1000)
+    filters.append(f"[{i}:a]aresample=44100,adelay={ms}|{ms}[n{i}]")
+    labels.append(f"[n{i}]")
+base = len(falas)
+for j, (at, path, vol) in enumerate(SFX, 1):
+    if not os.path.exists(path):
+        sys.exit(f"Falta {path}: rode python3 synth-sfx.py")
+    inputs += ["-i", path]
+    ms = int(at * 1000)
+    filters.append(f"[{base + j}:a]aresample=44100,volume={vol},adelay={ms}|{ms}[s{j}]")
     labels.append(f"[s{j}]")
-fc.append("".join(labels) + f"amix=inputs={len(labels)}:duration=longest:normalize=0,alimiter=limit=0.95,atrim=0:{TOTAL}[a]")
-subprocess.run(["ffmpeg","-y","-v","error",*inputs,"-filter_complex",";".join(fc),
-  "-map","[v]","-map","[a]","-c:v","libx264","-preset","veryfast","-crf","18",
-  "-c:a","aac","-b:a","160k","-ar","48000","-ac","2","-t",str(TOTAL),
-  "-movflags","+faststart",OUT], check=True)
-subprocess.run(["ffmpeg","-y","-v","error","-i",OUT,"-c:v","libx264","-preset","veryfast",
-  "-crf","26","-maxrate","1200k","-bufsize","2400k","-c:a","aac","-b:a","128k",
-  "-movflags","+faststart",LEVE], check=True)
-print("OK", OUT, LEVE)
+filters.append(
+    "".join(labels)
+    + f"amix=inputs={len(labels)}:normalize=0,alimiter=limit=0.95,"
+      "apad,atrim=0:74,asetpts=N/SR/TB[aout]"
+)
+cmd = ["ffmpeg", "-v", "error", "-y", *inputs,
+       "-filter_complex", ";".join(filters),
+       "-map", "0:v", "-map", "[aout]", "-c:v", "copy",
+       "-c:a", "aac", "-b:a", "160k", "-t", "74", OUT]
+subprocess.run(cmd, check=True)
+dur = subprocess.check_output(
+    ["ffprobe", "-v", "error", "-show_entries", "format=duration",
+     "-of", "csv=p=0", OUT]).decode().strip()
+print(f"{OUT}: {dur}s (esperado 74)")
+assert abs(float(dur) - 74.0) <= 0.05

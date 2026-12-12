@@ -1,159 +1,318 @@
-// Arte SVG por código (nenhum asset da internet) — arena, armas, efeitos,
-// cartão de confronto animado e textos. Canvas 1080x1920, contorno preto grosso.
-export const INK = "#1c1c22";
-export const GOLD = "#c9a227";
-export const YELLOW = "#ffd23f";
+// Arte 100% por código (SVG) — refação 10: Jörmungandr vs Leviatã.
+// Serpentes de verdade: corpo segmentado sem patas (ver serpents.mjs),
+// cabeça/mandíbula próprias, mar com ondas/navios/tempestade.
+// Reaproveita dos 7 primeiros: cartão VS verde cima/vermelho baixo com
+// sunburst, medidor, texto grande dourado, legenda inferior, FX na cor
+// de cada lutador. Corrige: texto medido para caber, legenda só no tempo
+// da fala, cenário temático de verdade, nada cortado nas bordas.
 
-const sunburst = (cx, cy, r, n, fill) => {
+export const W = 1080, H = 1920;
+export const JOR = { // Jörmungandr — protetor, verde/teal, veneno neon
+  name: "JÖRMUNGANDR", color: "#12b5a5", dark: "#0a6e63", deep: "#06463f",
+  belly: "#b8f1e4", fin: "#2ee6c8", eye: "#ffd23f", fx: "#39ff88", venom: "#39ff88",
+};
+export const LEV = { // Leviatã — caçador, azul-petróleo blindado, hálito laranja
+  name: "LEVIATÃ", color: "#14607f", dark: "#0e4d64", deep: "#072f42",
+  belly: "#9fd4e8", fin: "#5b7d8c", eye: "#ff4d3d", fx: "#2ea8c9", breath: "#ff8a3d",
+};
+const FONT = "DejaVu Sans, sans-serif";
+const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+
+// Largura estimada conservadora p/ DejaVu Sans Bold em caixa alta.
+export function fitFont(text, maxW, maxFont) {
+  const per = 0.84;
+  return Math.max(34, Math.min(maxFont, Math.floor(maxW / (Math.max(1, text.length) * per))));
+}
+export function wrap(text, maxChars) {
+  const words = text.split(" "); const lines = []; let cur = "";
+  for (const w of words) {
+    if ((cur + " " + w).trim().length > maxChars && cur) { lines.push(cur); cur = w; }
+    else cur = (cur + " " + w).trim();
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+
+// ---------- texto grande épico (medido, 1-2 linhas, sempre dentro da tela)
+export function bigTextArt(text, color = "#ffd23f") {
+  const lines = wrap(text, 17);
+  const font = Math.min(...lines.map((l) => fitFont(l, 950, lines.length > 1 ? 88 : 104)));
+  const lh = font * 1.08, y0 = -((lines.length - 1) * lh) / 2;
+  const tspans = lines.map((l, i) =>
+    `<text x="0" y="${(y0 + i * lh).toFixed(0)}" text-anchor="middle" font-family="${FONT}" font-size="${font}" font-weight="900" font-style="italic" fill="${color}" stroke="#0b1020" stroke-width="${Math.max(6, font / 9).toFixed(0)}" paint-order="stroke" letter-spacing="1">${esc(l)}</text>`).join("");
+  return `<g>${tspans}</g>`;
+}
+
+// ---------- legenda (só durante a fala; opacidade via track)
+export function captionArt(text) {
+  const lines = wrap(text, 30).slice(0, 2);
+  const font = 46, lh = 56, y0 = -((lines.length - 1) * lh) / 2 + 16;
+  const tspans = lines.map((l, i) =>
+    `<text x="0" y="${(y0 + i * lh).toFixed(0)}" text-anchor="middle" font-family="${FONT}" font-size="${font}" font-weight="700" fill="#ffffff" stroke="#000000" stroke-width="7" paint-order="stroke">${esc(l)}</text>`).join("");
+  return `<g><rect x="-470" y="-78" width="940" height="156" rx="26" fill="#050b18" opacity="0.62"/>${tspans}</g>`;
+}
+
+// ---------- medidor MARÉ (fundo visível, preenchimento alinhado ao %)
+export function meterArt(pct, label = "MARÉ") {
+  const bw = 620, fill = Math.round((bw * pct) / 100);
+  return `<g>
+    <rect x="-430" y="-34" width="860" height="68" rx="34" fill="#050b18" opacity="0.72"/>
+    <text x="-398" y="13" font-family="${FONT}" font-size="36" font-weight="900" fill="#7ff0d4" letter-spacing="2">${label}</text>
+    <rect x="-250" y="-17" width="${bw}" height="34" rx="17" fill="#2a4a66" stroke="#7ff0d4" stroke-width="2.5"/>
+    <rect x="-250" y="-17" width="${fill}" height="34" rx="17" fill="#2ea8c9"/>
+    <rect x="-250" y="-17" width="${fill}" height="15" rx="7" fill="#bfe8ff" opacity="0.75"/>
+    <text x="392" y="14" text-anchor="end" font-family="${FONT}" font-size="38" font-weight="900" fill="#ffffff" stroke="#0b1020" stroke-width="5" paint-order="stroke">${pct}%</text>
+  </g>`;
+}
+
+// ---------- cenário: mar de verdade (tempestade, navios, abismo)
+function waveRow(y, amp, color, opacity, phase = 0) {
+  let d = `M -60 ${y}`;
+  for (let x = -60; x <= 1140; x += 60) {
+    const yy = y + Math.sin((x + phase) / 90) * amp;
+    d += ` Q ${x + 30} ${yy - amp * 1.6} ${x + 60} ${y + Math.sin((x + 60 + phase) / 90) * amp}`;
+  }
+  d += ` L 1140 1980 L -60 1980 Z`;
+  return `<path d="${d}" fill="${color}" opacity="${opacity}"/>`;
+}
+function foamCrests(y, amp, phase = 0, n = 9) {
   let s = "";
   for (let i = 0; i < n; i++) {
-    const a1 = (i / n) * Math.PI * 2, a2 = ((i + 0.5) / n) * Math.PI * 2;
-    s += `<polygon points="${cx},${cy} ${cx + r * Math.cos(a1)},${cy + r * Math.sin(a1)} ${cx + r * Math.cos(a2)},${cy + r * Math.sin(a2)}" fill="${fill}" opacity="0.55"/>`;
+    const x = 40 + i * 122 + ((i * 37 + phase) % 50);
+    const yy = y + Math.sin((x + phase) / 90) * amp - amp * 0.9;
+    s += `<path d="M ${x - 42} ${yy} Q ${x} ${yy - 22} ${x + 42} ${yy} Q ${x} ${yy + 10} ${x - 42} ${yy} Z" fill="#eafcff" opacity="0.45"/>`;
   }
   return s;
-};
-const goldDef = `<linearGradient id="goldGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a3"/><stop offset="0.5" stop-color="#f6c543"/><stop offset="1" stop-color="#c98a12"/></linearGradient>`;
-const vigDef = `<radialGradient id="vig" cx="0.5" cy="0.45" r="0.85"><stop offset="0.55" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.55"/></radialGradient>`;
-const T = (x, y, size, fill, txt, anchor = "middle", sw = 10) =>
-  `<text x="${x}" y="${y}" text-anchor="${anchor}" font-family="DejaVu Sans, sans-serif" font-size="${size}" font-weight="900" letter-spacing="2" fill="${fill}" stroke="#111111" stroke-width="${sw}" paint-order="stroke" stroke-linejoin="round">${txt}</text>`;
-
-// Arena temática: céu na cor escura do lado A, brilho do domínio, pilares,
-// chão de pedra. cracked=true adiciona rachadura luminosa (clímax).
-export function arenaSVG(cfg, cracked = false) {
-  const a = cfg.a, b = cfg.b;
-  const crack = cracked ? `<polyline points="540,1240 505,1380 555,1520 510,1680 545,1800 520,1920" fill="none" stroke="#0d0d12" stroke-width="14" stroke-linejoin="round"/>
-  <polyline points="540,1240 505,1380 555,1520 510,1680 545,1800 520,1920" fill="none" stroke="${cfg.winnerColor}" stroke-width="3" stroke-linejoin="round" opacity="0.85"/>` : "";
-  const pillar = (x, c) => `<g><rect x="${x}" y="820" width="86" height="620" fill="${c}" stroke="${INK}" stroke-width="5"/>
-    <rect x="${x - 14}" y="780" width="114" height="44" fill="${c}" stroke="${INK}" stroke-width="5"/>
-    <rect x="${x - 14}" y="1436" width="114" height="44" fill="${c}" stroke="${INK}" stroke-width="5"/>
-    <line x1="${x + 28}" y1="840" x2="${x + 28}" y2="1420" stroke="${INK}" stroke-width="3" opacity="0.5"/>
-    <line x1="${x + 58}" y1="840" x2="${x + 58}" y2="1420" stroke="${INK}" stroke-width="3" opacity="0.5"/></g>`;
-  const flame = (x, c, cl) => `<g><rect x="${x - 7}" y="1120" width="14" height="180" fill="#3a2a1a" stroke="${INK}" stroke-width="3"/>
-    <path d="M${x},1000 C${x + 34},1055 ${x + 42},1085 ${x + 30},1122 L${x - 30},1122 C${x - 42},1085 ${x - 34},1055 ${x},1000 Z" fill="${c}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
-    <path d="M${x},1045 C${x + 18},1075 ${x + 20},1098 ${x + 12},1120 L${x - 12},1120 C${x - 20},1098 ${x - 18},1075 ${x},1045 Z" fill="${cl}"/></g>`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">
-<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-<stop offset="0" stop-color="${a.dark}"/><stop offset="0.55" stop-color="${b.dark}"/><stop offset="1" stop-color="#14141c"/></linearGradient>
-<linearGradient id="ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4258"/><stop offset="1" stop-color="#26222f"/></linearGradient>${vigDef}</defs>
-<rect width="1080" height="1460" fill="url(#sky)"/>
-<circle cx="540" cy="330" r="150" fill="${a.color}" opacity="0.16"/><circle cx="540" cy="330" r="96" fill="${a.light}" opacity="0.20"/>
-<g fill="#ffffff" opacity="0.8">${[[120,180],[300,110],[760,140],[950,220],[520,90],[880,420],[180,430]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4"/>`).join("")}</g>
-${pillar(56, a.dark)}${pillar(938, b.dark)}
-${flame(205, a.color, a.light)}${flame(875, b.color, b.light)}
-<polygon points="0,1460 1080,1460 1080,1920 0,1920" fill="url(#ground)"/>
-<g stroke="#17141f" stroke-width="4" opacity="0.7"><line x1="0" y1="1580" x2="1080" y2="1580"/><line x1="0" y1="1720" x2="1080" y2="1720"/>
-<line x1="270" y1="1460" x2="180" y2="1920"/><line x1="540" y1="1460" x2="540" y2="1920"/><line x1="810" y1="1460" x2="900" y2="1920"/></g>
-<ellipse cx="540" cy="1660" rx="430" ry="66" fill="none" stroke="${GOLD}" stroke-width="5" opacity="0.65"/>
-${crack}<rect width="1080" height="1920" fill="url(#vig)"/></svg>`;
+}
+export function shipArt(scale = 1, dark = "#0a1626") {
+  return `<g transform="scale(${scale})">
+    <path d="M -95 0 L 95 0 L 62 42 L -62 42 Z" fill="${dark}"/>
+    <rect x="-6" y="-128" width="12" height="130" fill="${dark}"/>
+    <path d="M 4 -124 L 4 -18 L 78 -18 Z" fill="#dfe9f2" opacity="0.92"/>
+    <path d="M -10 -108 L -10 -18 L -66 -18 Z" fill="#b9c9d8" opacity="0.9"/>
+    <path d="M 6 -128 L 52 -116 L 6 -102 Z" fill="#c62f3b"/>
+  </g>`;
+}
+export function seaBG(variant = "storm") {
+  const dark = variant === "dark", calm = variant === "calm";
+  const sky1 = dark ? "#04070f" : calm ? "#1d4e6e" : "#12283f";
+  const sky2 = dark ? "#0a1424" : calm ? "#3d7ea6" : "#274b66";
+  const sea1 = dark ? "#06202f" : "#0d4a66", sea2 = dark ? "#020d16" : "#04263a";
+  let clouds = "", bubbles = "", weed = "", rays = "";
+  for (let i = 0; i < 7; i++) {
+    const x = 60 + i * 155, y = 90 + (i % 3) * 85, r = 95 + (i % 4) * 28;
+    clouds += `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 0.42}" fill="#0a1828" opacity="0.72"/>
+               <ellipse cx="${x + 55}" cy="${y + 26}" rx="${r * 0.7}" ry="${r * 0.34}" fill="#132a42" opacity="0.8"/>`;
+  }
+  for (let i = 0; i < 26; i++) {
+    const x = (i * 173) % 1040 + 20, y = 1120 + ((i * 211) % 680), r = 4 + (i % 5) * 3;
+    bubbles += `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#bfe8ff" stroke-width="2.5" opacity="0.5"/>`;
+  }
+  for (let i = 0; i < 6; i++) {
+    const x = 70 + i * 185, h = 150 + (i % 3) * 70;
+    weed += `<path d="M ${x} 1920 Q ${x - 34} ${1920 - h * 0.55} ${x + 8} ${1920 - h} Q ${x + 40} ${1920 - h * 0.5} ${x + 26} 1920 Z" fill="#0a3d33" opacity="0.85"/>`;
+  }
+  if (!dark) for (let i = 0; i < 4; i++)
+    rays += `<polygon points="${180 + i * 240},1040 ${330 + i * 240},1040 ${470 + i * 240},1920 ${250 + i * 240},1920" fill="#bfe8ff" opacity="0.07"/>`;
+  const bolt = dark ? "" : `<polygon points="856,170 800,380 848,380 776,600 916,350 862,350 922,170" fill="#ffe873" opacity="0.16"/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky1}"/><stop offset="1" stop-color="${sky2}"/></linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sea1}"/><stop offset="1" stop-color="${sea2}"/></linearGradient>
+  </defs>
+  <rect width="${W}" height="700" fill="url(#sky)"/>
+  <circle cx="880" cy="180" r="74" fill="#e8f4ff" opacity="${dark ? 0.9 : 0.55}"/>
+  <circle cx="880" cy="180" r="118" fill="#e8f4ff" opacity="0.14"/>
+  ${clouds}${bolt}
+  <rect y="660" width="${W}" height="1260" fill="url(#sea)"/>
+  ${waveRow(690, 16, "#155a7d", 0.8, 30)}${waveRow(760, 20, "#0f4a6b", 0.85, 140)}
+  ${waveRow(860, 24, "#0c3f5e", 0.9, 60)}
+  ${rays}${bubbles}
+  <path d="M 0 1920 L 0 1810 L 190 1760 L 380 1830 L 620 1770 L 850 1840 L 1080 1780 L 1080 1920 Z" fill="#03141f"/>
+  ${weed}
+  </svg>`;
+}
+// Água em primeiro plano (z acima do corpo): superfície + faixa submersa translúcida.
+export function waterFG(y = 1040) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+    ${waveRow(y, 26, "#0e5a7d", 0.42, 80)}
+    ${waveRow(y + 190, 30, "#083d59", 0.34, 220)}
+    ${waveRow(y + 420, 34, "#052b42", 0.4, 10)}
+    ${foamCrests(y, 26, 80)}
+  </svg>`;
 }
 
-// Armas desenhadas por código, centradas no cabo (origem = ponto da mão).
-export function weaponSVG(type, color, light) {
-  const wood = "#6b4423";
-  const blade = "#dfe6ec";
-  const shapes = {
-    hammer: `<rect x="-11" y="-150" width="22" height="240" rx="8" fill="${wood}" stroke="${INK}" stroke-width="5"/><rect x="-78" y="-225" width="156" height="86" rx="16" fill="#8d99ae" stroke="${INK}" stroke-width="6"/><rect x="-78" y="-225" width="156" height="26" rx="12" fill="${color}"/>`,
-    bolt: `<polygon points="18,-240 -52,-60 -6,-60 -30,60 62,-95 12,-95" fill="${color}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`,
-    trident: `<rect x="-9" y="-120" width="18" height="230" rx="7" fill="${GOLD}" stroke="${INK}" stroke-width="5"/><path d="M-62,-120 L-62,-215 M0,-120 L0,-245 M62,-120 L62,-215" stroke="${GOLD}" stroke-width="17" stroke-linecap="round"/><path d="M-62,-215 L-76,-168 L-48,-168 Z M0,-245 L-15,-192 L15,-192 Z M62,-215 L48,-168 L76,-168 Z" fill="${light}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M-62,-120 Q0,-82 62,-120" fill="none" stroke="${GOLD}" stroke-width="15"/>`,
-    bident: `<rect x="-9" y="-110" width="18" height="220" rx="7" fill="#3a3a44" stroke="${INK}" stroke-width="5"/><path d="M-46,-110 L-46,-225 M46,-110 L46,-225" stroke="#3a3a44" stroke-width="16" stroke-linecap="round"/><path d="M-46,-225 L-60,-178 L-32,-178 Z M46,-225 L32,-178 L60,-178 Z" fill="${color}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M-46,-110 Q0,-76 46,-110" fill="none" stroke="#3a3a44" stroke-width="14"/>`,
-    staff: `<rect x="-9" y="-190" width="18" height="300" rx="8" fill="${wood}" stroke="${INK}" stroke-width="5"/><circle cx="0" cy="-228" r="42" fill="${color}" stroke="${INK}" stroke-width="6"/><circle cx="-13" cy="-242" r="13" fill="${light}"/>`,
-    ankh: `<rect x="-9" y="-120" width="18" height="230" rx="7" fill="${GOLD}" stroke="${INK}" stroke-width="5"/><ellipse cx="0" cy="-205" rx="40" ry="56" fill="none" stroke="${GOLD}" stroke-width="20"/><rect x="-58" y="-150" width="116" height="20" rx="9" fill="${GOLD}" stroke="${INK}" stroke-width="4"/>`,
-    sun: `<rect x="-9" y="-110" width="18" height="220" rx="7" fill="${GOLD}" stroke="${INK}" stroke-width="5"/><circle cx="0" cy="-185" r="58" fill="${color}" stroke="${INK}" stroke-width="6"/><circle cx="0" cy="-185" r="34" fill="${light}"/>${Array.from({length:8},(_,i)=>{const an=i*Math.PI/4;return `<line x1="${66*Math.cos(an)}" y1="${-185+66*Math.sin(an)}" x2="${92*Math.cos(an)}" y2="${-185+92*Math.sin(an)}" stroke="${color}" stroke-width="11" stroke-linecap="round"/>`}).join("")}`,
-    moon: `<rect x="-9" y="-110" width="18" height="220" rx="7" fill="#8d99ae" stroke="${INK}" stroke-width="5"/><path d="M34,-262 A66,66 0 1,0 34,-128 A52,52 0 1,1 34,-262 Z" fill="${color}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>`,
-    sword: `<rect x="-10" y="-30" width="20" height="120" rx="8" fill="${wood}" stroke="${INK}" stroke-width="5"/><rect x="-52" y="-52" width="104" height="22" rx="9" fill="${GOLD}" stroke="${INK}" stroke-width="4"/><polygon points="-17,-52 17,-52 9,-238 0,-262 -9,-238" fill="${blade}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><line x1="0" y1="-60" x2="0" y2="-230" stroke="${color}" stroke-width="7"/>`,
-    spear: `<rect x="-8" y="-150" width="16" height="260" rx="7" fill="${wood}" stroke="${INK}" stroke-width="5"/><polygon points="0,-272 -26,-168 26,-168" fill="${blade}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><polygon points="0,-272 -10,-205 10,-205" fill="${color}"/>`,
-    dagger: `<rect x="-9" y="-16" width="18" height="96" rx="8" fill="#2b2b33" stroke="${INK}" stroke-width="5"/><rect x="-38" y="-36" width="76" height="20" rx="8" fill="${GOLD}" stroke="${INK}" stroke-width="4"/><polygon points="-15,-36 15,-36 6,-168 0,-190 -6,-168" fill="${blade}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><line x1="0" y1="-44" x2="0" y2="-160" stroke="${color}" stroke-width="6"/>`,
-    bow: `<path d="M-70,-230 Q95,0 -70,230" fill="none" stroke="${wood}" stroke-width="17" stroke-linecap="round"/><line x1="-70" y1="-230" x2="-70" y2="230" stroke="#e8e8e8" stroke-width="5"/><line x1="-70" y1="0" x2="130" y2="0" stroke="${wood}" stroke-width="9"/><polygon points="130,0 92,-16 92,16" fill="${color}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>`,
-    club: `<path d="M-16,110 L-34,-120 Q-36,-215 0,-228 Q36,-215 34,-120 L16,110 Z" fill="${wood}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/><circle cx="-14" cy="-150" r="9" fill="${color}"/><circle cx="16" cy="-95" r="9" fill="${color}"/><circle cx="-8" cy="-45" r="8" fill="${color}"/>`,
-    lyre: `<path d="M-72,70 Q-92,-140 -40,-205 M72,70 Q92,-140 40,-205" fill="none" stroke="${GOLD}" stroke-width="17" stroke-linecap="round"/><rect x="-52" y="-222" width="104" height="24" rx="10" fill="${GOLD}" stroke="${INK}" stroke-width="4"/><rect x="-80" y="58" width="160" height="34" rx="14" fill="${wood}" stroke="${INK}" stroke-width="5"/>${[-36,-18,0,18,36].map(x=>`<line x1="${x}" y1="-198" x2="${x}" y2="58" stroke="${light}" stroke-width="4"/>`).join("")}`,
-  };
-  return `<g>${shapes[type] || shapes.staff}</g>`;
+// ---------- serpente: segmentos, barbatana, cauda, cabeça, mandíbula
+export function segmentArt(pal, variant = 0) {
+  const fill = variant ? pal.dark : pal.color;
+  return `<g>
+    <circle r="57" fill="${fill}" stroke="${pal.deep}" stroke-width="6"/>
+    <path d="M -46 18 A 50 50 0 0 0 46 18 A 58 40 0 0 1 -46 18 Z" fill="${pal.belly}" opacity="0.62"/>
+    <path d="M -34 -26 A 44 44 0 0 1 30 -34" fill="none" stroke="${pal.belly}" stroke-width="7" stroke-linecap="round" opacity="0.55"/>
+    <path d="M -40 2 A 46 46 0 0 1 40 2" fill="none" stroke="${pal.deep}" stroke-width="5" opacity="0.5"/>
+    <ellipse cx="-18" cy="-30" rx="17" ry="9" fill="#ffffff" opacity="0.13" transform="rotate(-24 -18 -30)"/>
+  </g>`;
+}
+export function finArt(pal, armored = false) {
+  if (armored) return `<g><path d="M -42 6 L 0 -74 L 46 8 L 14 20 L -16 20 Z" fill="#5b7d8c" stroke="#22343f" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M 0 -74 L 2 16" stroke="#2c4656" stroke-width="6"/></g>`;
+  return `<g><path d="M -44 8 Q -6 -82 48 4 Q 4 -22 -44 8 Z" fill="${pal.fin}" stroke="${pal.deep}" stroke-width="6" stroke-linejoin="round" opacity="0.95"/>
+    <path d="M -30 -2 Q 0 -52 34 -4 M -14 2 Q 6 -34 26 0" fill="none" stroke="${pal.deep}" stroke-width="4" opacity="0.6"/></g>`;
+}
+export function tailArt(pal, armored = false) {
+  return `<g><path d="M 30 0 L -96 -86 Q -58 0 -96 86 Z" fill="${armored ? "#5b7d8c" : pal.fin}" stroke="${pal.deep}" stroke-width="7" stroke-linejoin="round"/>
+    <path d="M 18 0 L -78 -58 M 18 0 L -70 0 M 18 0 L -78 58" stroke="${pal.deep}" stroke-width="5" opacity="0.65"/></g>`;
+}
+// Cabeça virada para +x (dir=1) ou espelhada (dir=-1). Âncora = pescoço/dobradiça.
+export function headArt(species, dir = 1) {
+  const inner = species === "jor" ? `
+    <path d="M -104 -34 Q -128 -118 -62 -128 Q -86 -74 -58 -52 Q -96 -96 -128 -72 Q -104 -30 -84 6 Z" fill="${JOR.fin}" stroke="${JOR.deep}" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M -96 -52 Q -30 -104 62 -84 Q 150 -66 188 -26 Q 196 -8 176 0 L 40 10 Q -60 16 -96 2 Q -118 -22 -96 -52 Z" fill="${JOR.color}" stroke="${JOR.deep}" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M -70 -66 Q 30 -96 120 -62" fill="none" stroke="${JOR.belly}" stroke-width="9" stroke-linecap="round" opacity="0.7"/>
+    <path d="M 96 -78 Q 150 -64 182 -30" fill="none" stroke="${JOR.deep}" stroke-width="6" opacity="0.55"/>
+    <circle cx="150" cy="-42" r="7" fill="${JOR.deep}"/>
+    <circle cx="52" cy="-52" r="21" fill="#0b1020"/><circle cx="52" cy="-52" r="13" fill="${JOR.eye}"/>
+    <ellipse cx="52" cy="-52" rx="4.5" ry="11" fill="#0b1020"/><circle cx="58" cy="-60" r="4" fill="#fff"/>
+    <path d="M 18 -82 Q 58 -96 88 -76" fill="none" stroke="${JOR.deep}" stroke-width="10" stroke-linecap="round"/>
+    <polygon points="158,2 146,2 152,52" fill="#ffffff" stroke="#c9d6d2" stroke-width="2"/>
+    <polygon points="112,6 102,6 107,38" fill="#ffffff"/>
+    <polygon points="70,8 61,8 65,32" fill="#ffffff"/>
+    <path d="M -40 -30 A 60 60 0 0 1 -34 8 M -8 -44 A 66 66 0 0 1 -2 10" fill="none" stroke="${JOR.deep}" stroke-width="5" opacity="0.5"/>`
+  : `
+    <path d="M -92 -20 L -168 -96 L -128 -8 L -184 26 L -104 34 L -140 104 L -70 52 Z" fill="#5b7d8c" stroke="#22343f" stroke-width="7" stroke-linejoin="round"/>
+    <path d="M -100 -62 Q -16 -118 84 -96 Q 176 -76 202 -28 Q 210 -4 184 4 L 30 14 Q -72 16 -100 -6 Q -118 -34 -100 -62 Z" fill="${LEV.color}" stroke="${LEV.deep}" stroke-width="9" stroke-linejoin="round"/>
+    <path d="M -78 -76 Q -30 -104 34 -100 L 22 -66 Q -34 -70 -62 -48 Z M 48 -98 Q 112 -92 152 -58 L 118 -42 Q 78 -66 44 -64 Z" fill="#5b7d8c" stroke="#22343f" stroke-width="6" stroke-linejoin="round"/>
+    <circle cx="162" cy="-46" r="8" fill="${LEV.deep}"/>
+    <circle cx="58" cy="-56" r="22" fill="#0b1020"/><circle cx="58" cy="-56" r="14" fill="${LEV.eye}"/>
+    <ellipse cx="58" cy="-56" rx="5" ry="12" fill="#0b1020"/><circle cx="65" cy="-64" r="4" fill="#fff"/>
+    <path d="M 16 -92 L 96 -78 L 88 -60 L 26 -70 Z" fill="#22343f"/>
+    ${[176, 146, 116, 86, 56].map((x, i) => `<polygon points="${x},4 ${x - 17},4 ${x - 8},${44 - i * 4}" fill="#ffffff" stroke="#b9c9d8" stroke-width="2"/>`).join("")}
+    <path d="M 128 -6 Q 196 34 236 22 M 118 8 Q 176 62 224 66" fill="none" stroke="${LEV.belly}" stroke-width="7" stroke-linecap="round"/>
+    <path d="M -52 -38 A 64 64 0 0 1 -44 10 M -18 -52 A 70 70 0 0 1 -10 12" fill="none" stroke="${LEV.deep}" stroke-width="6" opacity="0.55"/>`;
+  return `<g transform="scale(${dir} 1)">${inner}</g>`;
+}
+export function jawArt(species, dir = 1) {
+  const pal = species === "jor" ? JOR : LEV;
+  const teeth = species === "jor"
+    ? [140, 104, 68].map((x) => `<polygon points="${x},26 ${x - 12},26 ${x - 6},2" fill="#ffffff"/>`).join("")
+    : [168, 136, 104, 72, 42].map((x, i) => `<polygon points="${x},30 ${x - 16},30 ${x - 8},${-2 + i * 2}" fill="#ffffff" stroke="#b9c9d8" stroke-width="2"/>`).join("");
+  const inner = `
+    <path d="M -78 4 Q 30 -6 168 12 Q 196 18 182 34 Q 90 62 -34 52 Q -88 44 -78 4 Z" fill="${pal.dark}" stroke="${pal.deep}" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M -30 44 Q 70 54 150 34" fill="none" stroke="${pal.belly}" stroke-width="8" stroke-linecap="round" opacity="0.8"/>
+    ${teeth}`;
+  return `<g transform="scale(${dir} 1)">${inner}</g>`;
+}
+export function tongueArt() {
+  return `<g><path d="M 0 0 L 92 4 M 92 4 L 126 -14 M 92 4 L 128 20" fill="none" stroke="#ff4d6d" stroke-width="9" stroke-linecap="round"/></g>`;
 }
 
-export const orbSVG = (color, light) => `<g><circle r="72" fill="${color}" opacity="0.35"/><circle r="48" fill="${color}" stroke="${INK}" stroke-width="5"/><circle cx="-15" cy="-16" r="15" fill="${light}"/></g>`;
-export const flameSVG = (color, light) => `<g><path d="M0,-130 C52,-55 66,10 40,72 L-40,72 C-66,10 -52,-55 0,-130 Z" fill="${color}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><path d="M0,-62 C26,-20 32,22 18,66 L-18,66 C-32,22 -26,-20 0,-62 Z" fill="${light}"/></g>`;
-export const boltSVG = (color) => `<g><polygon points="26,-150 -58,10 -12,10 -34,150 66,-28 16,-28" fill="${color}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/></g>`;
-export const smokeSVG = (color) => `<g fill="${color}" opacity="0.75"><circle cx="-45" cy="20" r="48"/><circle cx="0" cy="-25" r="60"/><circle cx="50" cy="22" r="46"/><circle cx="0" cy="38" r="52"/></g>`;
-export const waveSVG = (color, light) => `<g><path d="M-190,90 Q-120,-90 0,-105 Q140,-118 190,30 Q120,-28 40,6 Q-60,48 -190,90 Z" fill="${color}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/><path d="M-120,58 Q-60,-38 30,-48" fill="none" stroke="${light}" stroke-width="12" stroke-linecap="round"/></g>`;
-export const dustSVG = () => `<g fill="#cbbfa8" opacity="0.85"><ellipse cx="-70" cy="26" rx="62" ry="30"/><ellipse cx="0" cy="6" rx="76" ry="38"/><ellipse cx="72" cy="28" rx="60" ry="28"/></g>`;
-
-export function bigText(lines, { y = 500, size = 104, gap = 126, fill = YELLOW, sw = 12 } = {}) {
-  const ts = lines.map((t, i) => T(540, y + i * gap, size, fill, t, "middle", sw)).join("\n");
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">${ts}</svg>`;
+// ---------- efeitos próprios
+export function foamArt(color = "#eafcff") {
+  let s = "";
+  for (let i = 0; i < 9; i++) {
+    const x = -116 + i * 29, y = -6 - (i % 3) * 9;
+    s += `<circle cx="${x}" cy="${y}" r="${20 + (i % 4) * 6}" fill="${color}" opacity="0.9"/>`;
+  }
+  return `<g>${s}<ellipse cx="0" cy="12" rx="140" ry="20" fill="${color}" opacity="0.88"/></g>`;
+}
+export function waveWallArt() {
+  return `<g>
+    <path d="M -300 260 Q -320 -160 -60 -330 Q 190 -470 320 -250 Q 210 -300 190 -170 Q 300 -60 260 260 Z" fill="#0d4f73" opacity="0.94"/>
+    <path d="M -210 240 Q -220 -80 -40 -210 Q 110 -310 205 -190" fill="none" stroke="#7fd4f2" stroke-width="10" stroke-linecap="round" opacity="0.35"/>
+    ${[[-250, -180], [-90, -320], [90, -370], [250, -270], [300, -90]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="20" fill="#eafcff" opacity="0.9"/>`).join("")}
+  </g>`;
+}
+export function cloudArt(color, opacity = 0.75) {
+  let s = "";
+  for (let i = 0; i < 8; i++) {
+    const x = -150 + i * 44, y = Math.sin(i * 1.7) * 42;
+    s += `<circle cx="${x}" cy="${y}" r="${52 + (i % 3) * 20}" fill="${color}" opacity="${opacity}"/>`;
+  }
+  return `<g>${s}</g>`;
+}
+export function steamConeArt(dir = 1) {
+  const inner = `
+    <path d="M 0 -34 Q 240 -130 440 -52 Q 510 0 440 60 Q 240 140 0 40 Q -40 0 0 -34 Z" fill="${LEV.breath}" opacity="0.34"/>
+    <path d="M 0 -18 Q 200 -80 380 -30 Q 440 4 372 38 Q 190 92 0 24 Z" fill="#ffb03d" opacity="0.45"/>
+    <path d="M 0 -6 Q 140 -38 272 -8 Q 312 8 264 22 Q 130 46 0 12 Z" fill="#ffe873" opacity="0.6"/>
+    ${[100, 190, 290, 390].map((x, i) => `<circle cx="${x}" cy="${-70 + i * 34}" r="${30 + i * 8}" fill="#ffffff" opacity="0.55"/>`).join("")}`;
+  return `<g transform="scale(${dir} 1)">${inner}</g>`;
+}
+export function ringArt(color) {
+  return `<g fill="none" stroke="${color}"><circle r="120" stroke-width="16" opacity="0.9"/><circle r="172" stroke-width="9" opacity="0.55"/><circle r="228" stroke-width="5" opacity="0.3"/></g>`;
+}
+export function darkWaterArt() {
+  return `<g><ellipse rx="400" ry="150" fill="#0d3312" opacity="0.5"/><ellipse rx="280" ry="104" fill="#14551c" opacity="0.45"/>
+  ${[-220, -90, 60, 200].map((x, i) => `<circle cx="${x}" cy="${-40 + i * 26}" r="${20 + i * 5}" fill="#39ff88" opacity="0.5"/>`).join("")}</g>`;
 }
 
-export function meter(label, pct, color) {
-  const w = Math.round(484 * pct / 100);
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">
-${T(540, 64, 34, "#ffffff", label, "middle", 7)}
-<rect x="290" y="82" width="500" height="36" rx="18" fill="#000000" opacity="0.55" stroke="#ffffff" stroke-width="4"/>
-<rect x="298" y="90" width="${w}" height="20" rx="10" fill="${color}"/>
-${T(812, 112, 28, color, pct + "%", "start", 6)}</svg>`;
+// ---------- cartão VS (verde cima / vermelho baixo, diagonal, sunburst)
+function sunburst(cx, cy, r, color, opacity) {
+  let s = "";
+  for (let i = 0; i < 24; i++) {
+    const a1 = (i / 24) * Math.PI * 2, a2 = ((i + 0.5) / 24) * Math.PI * 2;
+    if (i % 2) continue;
+    s += `<polygon points="${cx},${cy} ${cx + Math.cos(a1) * r},${cy + Math.sin(a1) * r} ${cx + Math.cos(a2) * r},${cy + Math.sin(a2) * r}" fill="${color}" opacity="${opacity}"/>`;
+  }
+  return s;
+}
+export function vsCardBG() {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+    <rect width="${W}" height="${H}" fill="#7d1420"/>
+    <polygon points="0,0 1080,0 1080,760 0,1160" fill="#0d6e4f"/>
+    ${sunburst(540, 960, 1250, "#ffffff", 0.07)}
+    <polygon points="0,1132 1080,732 1080,792 0,1192" fill="#ffd23f"/>
+    <polygon points="0,1192 1080,792 1080,820 0,1220" fill="#0b1020"/>
+  </svg>`;
+}
+export function vsNameArt(name, title, bullets, align = "left") {
+  const font = fitFont(name, 900, 118);
+  const x = align === "left" ? -450 : 450, anchor = align === "left" ? "start" : "end";
+  const bl = bullets.map((b, i) =>
+    `<text x="${x}" y="${118 + i * 58}" text-anchor="${anchor}" font-family="${FONT}" font-size="42" font-weight="800" fill="#ffffff" stroke="#0b1020" stroke-width="6" paint-order="stroke">• ${esc(b)}</text>`).join("");
+  return `<g>
+    <text x="${x}" y="0" text-anchor="${anchor}" font-family="${FONT}" font-size="${font}" font-weight="900" font-style="italic" fill="#ffd23f" stroke="#0b1020" stroke-width="12" paint-order="stroke" letter-spacing="1">${esc(name)}</text>
+    <text x="${x}" y="56" text-anchor="${anchor}" font-family="${FONT}" font-size="40" font-weight="800" fill="#ffffff" stroke="#0b1020" stroke-width="6" paint-order="stroke" letter-spacing="3">${esc(title)}</text>
+    ${bl}</g>`;
+}
+export function vsBadgeArt() {
+  return `<g>
+    <circle r="168" fill="#0b1020"/><circle r="150" fill="#e8eef4"/>
+    <circle r="150" fill="none" stroke="#8fa5b5" stroke-width="8"/>
+    <text x="0" y="72" text-anchor="middle" font-family="${FONT}" font-size="196" font-weight="900" font-style="italic" fill="#c62f3b" stroke="#0b1020" stroke-width="10" paint-order="stroke">VS</text>
+  </g>`;
+}
+export function bannerArt(text) {
+  const font = fitFont(text, 860, 64);
+  return `<g><rect x="-470" y="-52" width="940" height="104" rx="18" fill="#ffd23f" stroke="#0b1020" stroke-width="8"/>
+    <text x="0" y="${font * 0.36}" text-anchor="middle" font-family="${FONT}" font-size="${font}" font-weight="900" font-style="italic" fill="#0b1020">${esc(text)}</text></g>`;
+}
+export function pillArt(text, fill) {
+  const font = fitFont(text, 760, 44);
+  return `<g><rect x="-400" y="-42" width="800" height="84" rx="42" fill="${fill}" stroke="#ffffff" stroke-width="5"/>
+    <text x="0" y="${font * 0.36}" text-anchor="middle" font-family="${FONT}" font-size="${font}" font-weight="900" fill="#ffffff" letter-spacing="2">${esc(text)}</text></g>`;
 }
 
-// Cartão de confronto: protetor VERDE em cima, caçador VERMELHO embaixo,
-// diagonal rasgada, sunburst, nomes dourados, habilidades dos dois lados.
-export function vsCardBG(cfg) {
-  const a = cfg.a, b = cfg.b;
-  const nameSize = (n) => n.length > 9 ? 104 : n.length > 7 ? 124 : 150;
-  const bullets = (c, x, y, anchor) => c.ab.map((t, i) => T(x, y + i * 62, 42, "#ffffff", "• " + t, anchor, 6)).join("\n");
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">
-<defs>${goldDef}${vigDef}
-<clipPath id="greenClip"><polygon points="0,0 1080,0 1080,720 0,1210"/></clipPath>
-<clipPath id="redClip"><polygon points="0,1210 1080,720 1080,1920 0,1920"/></clipPath></defs>
-<polygon points="0,0 1080,0 1080,720 0,1210" fill="#45B877"/>
-<g clip-path="url(#greenClip)">${sunburst(540, 420, 1500, 16, "#5CC98A")}</g>
-<polygon points="0,1210 1080,720 1080,1920 0,1920" fill="#A81E2C"/>
-<g clip-path="url(#redClip)">${sunburst(540, 1500, 1500, 16, "#C04050")}</g>
-<polygon points="0,1196 1080,706 1080,734 0,1224" fill="#0d0d0d"/>
-<polyline points="0,1210 1080,720" fill="none" stroke="#F6C543" stroke-width="5"/>
-<g stroke="#ffffff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round">
-<polyline points="170,1135 198,1108 178,1092 212,1066"/><polyline points="510,990 538,963 518,947 552,921"/><polyline points="850,845 878,818 858,802 892,776"/></g>
-<text x="12" y="168" font-family="DejaVu Sans, sans-serif" font-size="${nameSize(a.name)}" font-weight="900" fill="url(#goldGrad)" stroke="#111111" stroke-width="15" paint-order="stroke" stroke-linejoin="round">${a.name.toUpperCase()}</text>
-<rect x="14" y="192" width="330" height="58" rx="10" fill="#0d3d24" opacity="0.65" stroke="#3CBF76" stroke-width="4"/>
-${T(179, 233, 38, "#3CBF76", "BATALHA", "middle", 2)}
-${T(1068, 330, 52, "#F6C543", a.myth, "end", 6)}
-${bullets(a, 1068, 402, "end")}
-<text x="1068" y="1830" text-anchor="end" font-family="DejaVu Sans, sans-serif" font-size="${nameSize(b.name)}" font-weight="900" fill="url(#goldGrad)" stroke="#111111" stroke-width="15" paint-order="stroke" stroke-linejoin="round">${b.name.toUpperCase()}</text>
-${T(12, 1560, 52, "#F6C543", b.myth, "start", 6)}
-${bullets(b, 12, 1632, "start")}
-<rect width="1080" height="1920" fill="url(#vig)"/></svg>`;
+// ---------- cartão de apresentação individual (00b/00c de verdade)
+export function presentationBG(pal, top) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+    <rect width="${W}" height="${H}" fill="${top}"/>
+    ${sunburst(540, 820, 1200, "#ffffff", 0.08)}
+    <rect x="36" y="36" width="1008" height="1848" rx="36" fill="none" stroke="#ffd23f" stroke-width="8"/>
+  </svg>`;
 }
-export const vsCardFG = () => `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>`;
-
-export const VS_PROP = `<g><text x="0" y="120" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="360" font-weight="900" font-style="italic" letter-spacing="10" fill="#ffffff" stroke="#111111" stroke-width="26" paint-order="stroke" stroke-linejoin="round" transform="skewX(-6)">VS</text></g>`;
-export const bannerProp = (txt) => `<g transform="rotate(-2)"><rect x="-420" y="-65" width="840" height="130" rx="16" fill="#F6C543" stroke="#111111" stroke-width="6"/>${T(0, 24, txt.length > 18 ? 50 : 64, "#111111", txt, "middle", 1)}</g>`;
-
-export function locationCard(cfg) {
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">
-<rect width="1080" height="1920" fill="#100b1e" opacity="0.82"/>
-${T(540, 830, cfg.location[0].length > 12 ? 84 : 108, YELLOW, cfg.location[0], "middle", 12)}
-${T(540, 962, cfg.location[1].length > 12 ? 84 : 118, YELLOW, cfg.location[1], "middle", 12)}
-<rect x="240" y="1020" width="600" height="8" fill="${GOLD}"/>
-${T(540, 1120, 46, "#ffffff", cfg.locationSub, "middle", 8)}</svg>`;
+export function powerBarsArt(rows, pal) {
+  const bars = rows.map(([label, pct], i) => `
+    <text x="-430" y="${i * 92}" font-family="${FONT}" font-size="40" font-weight="900" fill="#ffffff" letter-spacing="2">${esc(label)}</text>
+    <rect x="-430" y="${i * 92 + 16}" width="700" height="30" rx="15" fill="#0b1020" opacity="0.65"/>
+    <rect x="-430" y="${i * 92 + 16}" width="${Math.round(700 * pct / 100)}" height="30" rx="15" fill="${pal.fx}"/>
+    <text x="430" y="${i * 92 + 42}" text-anchor="end" font-family="${FONT}" font-size="42" font-weight="900" fill="#ffd23f">${pct}</text>`).join("");
+  return `<g>${bars}</g>`;
 }
-
-// Cartão individual do lado A (shot00c): fundo verde, nome, poderes com barras.
-export function charCard(cfg) {
-  const a = cfg.a;
-  const bar = (x, y, filled) => Array.from({ length: 10 }, (_, i) =>
-    `<rect x="${x + i * 49}" y="${y}" width="42" height="26" rx="4" fill="${i < filled ? "#3CBF76" : "#0d3d24"}" ${i < filled ? "" : 'opacity="0.55"'} stroke="#111111" stroke-width="2"/>`).join("");
-  const rows = a.ab.map((t, i) => `${T(540, 400 + i * 130, 40, "#ffffff", t, "start", 6)}${bar(540, 418 + i * 130, 10 - i)}`).join("\n");
-  const nameSize = a.name.length > 9 ? 96 : 125;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">
-<defs>${goldDef}${vigDef}</defs>
-<rect width="1080" height="1000" fill="#2E7D52"/>${sunburst(540, 300, 1300, 16, "#45B877")}
-<rect x="0" y="0" width="1080" height="8" fill="#F6C543"/>
-<rect x="790" y="30" width="260" height="56" rx="8" fill="#F6C543" stroke="#111111" stroke-width="3"/>
-${T(920, 68, 28, "#111111", "★ ESCOLHIDO ★", "middle", 1)}
-<text x="540" y="215" font-family="DejaVu Sans, sans-serif" font-size="${nameSize}" font-weight="900" fill="url(#goldGrad)" stroke="#111111" stroke-width="13" paint-order="stroke" stroke-linejoin="round">${a.name.toUpperCase()}</text>
-<rect x="540" y="240" width="210" height="56" rx="8" fill="#3CBF76" stroke="#111111" stroke-width="3"/>
-${T(645, 279, 38, "#111111", "BATALHA", "middle", 1)}
-<rect x="770" y="240" width="250" height="56" rx="8" fill="#F6C543" stroke="#111111" stroke-width="3"/>
-${T(895, 279, 34, "#111111", a.myth, "middle", 1)}
-${rows}
-<rect x="0" y="1000" width="1080" height="920" fill="#171029"/>
-${T(540, 1260, 84, YELLOW, (cfg.a.name + " VS " + cfg.b.name).toUpperCase(), "middle", 10)}
-${T(540, 1400, 64, "#ffffff", "BATALHA DE DEUSES!", "middle", 8)}
-<rect width="1080" height="1920" fill="url(#vig)"/></svg>`;
+export function ctaArt() {
+  return `<g>
+    <rect x="-470" y="-92" width="940" height="184" rx="30" fill="#c62f3b" stroke="#ffffff" stroke-width="8"/>
+    <text x="0" y="-8" text-anchor="middle" font-family="${FONT}" font-size="72" font-weight="900" font-style="italic" fill="#ffffff" stroke="#0b1020" stroke-width="8" paint-order="stroke">COMENTA A</text>
+    <text x="0" y="72" text-anchor="middle" font-family="${FONT}" font-size="72" font-weight="900" font-style="italic" fill="#ffd23f" stroke="#0b1020" stroke-width="8" paint-order="stroke">PRÓXIMA BATALHA!</text>
+  </g>`;
 }

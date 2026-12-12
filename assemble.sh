@@ -1,30 +1,26 @@
-#!/bin/bash
-# Monta o MP4 final SEM ÁUDIO (narração/SFX entram depois, mix-audio.py).
-# Proteção dura contra o congelamento de 2026-12-12: normaliza cada shot,
-# corta no total exato e o ffprobe FALHA o build se a duração != soma dos
-# shots ou se houver stream de áudio.
-set -e
+#!/usr/bin/env bash
+# Montagem blindada: concat só de vídeo, normaliza fps/formato/timebase,
+# corta em 74,000 s exatos e FALHA se houver áudio ou duração errada.
+set -euo pipefail
 cd "$(dirname "$0")"
-declare -a SHOTS=("shot00a:5" "shot00b:2.5" "shot00c:2.5" "shot01:5" "shot02:5" "shot03:5" "shot04:8" "shot05:5.5" "shot06:5" "shot07:5" "shot08:5" "shot09:5" "shot10:5" "shot11:5" "shot12:5.5")
-mkdir -p final-shots
-> concat-final.txt
-for entry in "${SHOTS[@]}"; do
-  IFS=':' read -r shot dur <<< "$entry"
-  [ -s "renders/$shot.mp4" ] || { echo "MISSING renders/$shot.mp4"; exit 1; }
-  ./mux-shot.sh "$shot" "$dur"
-  echo "file 'final-shots/$shot.mp4'" >> concat-final.txt
+OUT="${1:-jormungandr-vs-leviata-final.mp4}"
+mkdir -p out
+: > out/concat.txt
+for f in shot00a shot00b shot00c shot01 shot02 shot03 shot04 shot05 shot06 shot07 shot08 shot09 shot10 shot11 shot12; do
+  test -f "out/$f.mp4" || { echo "ERRO: falta out/$f.mp4"; exit 1; }
+  echo "file '$f.mp4'" >> out/concat.txt
 done
-TOTAL=0; for entry in "${SHOTS[@]}"; do TOTAL=$(awk -v t="$TOTAL" -v d="${entry#*:}" 'BEGIN{printf "%.3f", t+d}'); done
-INPUTS=""; N=0; FC=""; CONCAT_IN=""
-while read -r _ f; do
-  f=${f//\'/}; INPUTS="$INPUTS -i $f"
-  FC="${FC}[$N:v]fps=30,format=yuv420p,setsar=1,settb=AVTB[v$N];"
-  CONCAT_IN="${CONCAT_IN}[v$N]"; N=$((N+1))
-done < concat-final.txt
-ffmpeg -y -v error $INPUTS -filter_complex "${FC}${CONCAT_IN}concat=n=$N:v=1:a=0[v]" -map "[v]" -an -c:v libx264 -preset veryfast -crf 18 -pix_fmt yuv420p -r 30 -t "$TOTAL" -movflags +faststart jormungandr-vs-leviata-final.mp4
-ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,codec_type,width,height,r_frame_rate -of default=noprint_wrappers=1 jormungandr-vs-leviata-final.mp4
-VDUR=$(ffprobe -v error -select_streams v:0 -show_entries stream=duration -of csv=p=0 jormungandr-vs-leviata-final.mp4)
-NAUDIO=$(ffprobe -v error -select_streams a -show_entries stream=index -of csv=p=0 jormungandr-vs-leviata-final.mp4 | wc -l)
-echo "TOTAL esperado=${TOTAL}s video=${VDUR}s streams_de_audio=${NAUDIO}"
-[ "$NAUDIO" -eq 0 ] || { echo "ERRO: MP4 final tem stream de audio"; exit 1; }
-awk -v t="$TOTAL" -v v="$VDUR" 'BEGIN{dv=v-t; if(dv<0)dv=-dv; if(dv>0.6){print "ERRO: duracao fora do esperado (congelamento?)"; exit 1} print "OK: duracao exata, sem audio, sem frame congelado"}'
+ffmpeg -v error -y -f concat -safe 0 -i out/concat.txt -an \
+  -vf "fps=30,scale=1080:1920,format=yuv420p,settb=AVTB" \
+  -c:v libx264 -preset medium -crf 18 -r 30 -t 74 "$OUT"
+DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$OUT")
+AUD=$(ffprobe -v error -select_streams a -show_entries stream=codec_type -of csv=p=0 "$OUT" | wc -l)
+VID=$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate -of csv=p=0 "$OUT")
+echo "duração=$DUR streams_audio=$AUD video=$VID"
+python3 - "$DUR" "$AUD" <<'PY'
+import sys
+dur, aud = float(sys.argv[1]), int(sys.argv[2])
+assert aud == 0, "ERRO: vídeo final tem stream de áudio"
+assert abs(dur - 74.0) <= 0.05, f"ERRO: duração {dur} != 74s"
+print("OK: 74s exatos, sem áudio")
+PY
