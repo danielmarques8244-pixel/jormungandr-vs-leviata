@@ -6,7 +6,8 @@ import {
   JOR, LEV, seaBG, waterFG, bigTextArt, captionArt, meterArt, shipArt,
   foamArt, waveWallArt, cloudArt, steamConeArt, ringArt, darkWaterArt,
   vsCardBG, vsNameArt, vsBadgeArt, bannerArt, pillArt, presentationBG,
-  powerBarsArt, ctaArt,
+  powerBarsArt, ctaArt, waveRingArt, sineWaveArt, spiralWaveArt,
+  surfaceRingArt, midSeaArt, fgSeaArt,
 } from "./art.mjs";
 import { makeSerpent, swimPoints, coilPoints, blendPoints, headKeys, ramp, pulse, lerp, osc, clamp } from "./serpents.mjs";
 
@@ -80,6 +81,31 @@ class Scene {
       anim: { scale: (t) => 1 + 0.015 * Math.sin(t * 5) } });
     return this;
   }
+  parallaxSea(variant = "storm") {
+    const d = this.duration, sweep = (t) => Math.sin(Math.PI * clamp(t / d, 0, 1));
+    this.layers = [];
+    this.prop("bgpar", seaBG(variant), { x: -38, y: -67, z: 0, scale: 1.07, anim: {
+      x: (t) => -38 - 13 * sweep(t), y: (t) => -67 - 6 * Math.sin(t * 0.9) } });
+    this.prop("midpar", midSeaArt(), { x: 540, y: 960, z: 6, scale: 1.04, anim: {
+      x: (t) => 540 - 34 * sweep(t), y: (t) => 960 - 10 * Math.sin(t * 1.15 + 1) } });
+    this.prop("fgpar", fgSeaArt(), { x: 540, y: 960, z: 58, scale: 1.05, anim: {
+      x: (t) => 540 - 58 * sweep(t), y: (t) => 960 + 8 * Math.sin(t * 1.7) } });
+    return this;
+  }
+  // Ondas do impacto: anel senoidal na cor da fera + anel na superficie
+  impactWaves(at, x, y, color, dir = 1) { const tag = Math.round(at * 10);
+    this.prop("wavering" + tag, waveRingArt(color), { x, y, z: 52, scale: 0.4, opacity: 0, anim: {
+      opacity: (t) => 0.72 * pulse(t, at - 0.05, at + 0.15, at + 0.85, at + 1.25),
+      scale: (t) => 0.4 + 0.95 * ramp(t, at, at + 1.1), rotation: (t) => 24 * ramp(t, at, at + 1.2) } });
+    this.prop("surfring" + tag, surfaceRingArt(color), { x, y: 1095, z: 46, scale: 0.5, opacity: 0, anim: {
+      opacity: (t) => 0.85 * pulse(t, at, at + 0.2, at + 1.0, at + 1.5),
+      scale: (t) => 0.5 + 1.35 * ramp(t, at, at + 1.4) } });
+    this.prop("sineatk" + tag, sineWaveArt(dir, color), { x: x - dir * 330, y, z: 50, scale: 0.55, opacity: 0, anim: {
+      opacity: (t) => 0.75 * pulse(t, at - 0.75, at - 0.4, at + 0.35, at + 0.8),
+      x: (t) => x - dir * 330 + dir * 300 * ramp(t, at - 0.75, at + 0.45),
+      y: (t) => y + Math.sin(t * 8) * 22 } });
+    return this;
+  }
   ships(list, z = 6) {
     list.forEach(([x, y, s, ph], i) => {
       this.prop(`ship${i}`, shipArt(s), { x, y, z, anim: {
@@ -114,8 +140,9 @@ const levPose = (keys, opts = {}) => (t) => {
 const JOR_BASE = [[0, 320, 840, 4, 0.08], [5, 320, 824, 6, 0.08]];
 const LEV_BASE = [[0, 760, 840, 4, 0.08], [5, 760, 824, 6, 0.08]];
 const battle = (dur, { bg = "storm", meter, big, fala, ships = true } = {}) => {
-  const sc = new Scene(dur, seaBG(bg));
-  if (ships) sc.ships([[150, 700, 0.62, 0], [930, 716, 0.52, 2.4]]);
+  const sc = new Scene(dur, null);
+  sc.parallaxSea(bg);
+  if (ships) sc.ships([[150, 692, 0.82, 0], [930, 708, 0.68, 2.4], [540, 664, 0.44, 4.2]]);
   sc.layer("waterfg", waterFG(1060), 42);
   if (meter != null) sc.meter(meter);
   if (big) sc.big(big);
@@ -156,7 +183,10 @@ function shot00a(fala) {
     rotation: (t) => -8 + 8 * ramp(t, 1.4, 1.7) } });
   sc.prop("banner", bannerArt("O MAR VAI FERVER!"), { x: 540, y: 1196, z: 94, opacity: 0, anim: {
     opacity: (t) => ramp(t, 1.9, 2.2), y: (t) => 1196 + 90 * (1 - ramp(t, 1.9, 2.3)) } });
-  sc.fx(1.45, "burst", 540, 962, "#ffd23f", "#ffffff", 2.0, 0.7).shake(1.45, 18, 0.45);
+  sc.prop("vswave", waveRingArt("#ffd23f"), { x: 540, y: 962, z: 60, scale: 0.3, opacity: 0, anim: {
+    opacity: (t) => 0.9 * pulse(t, 1.45, 1.65, 2.4, 2.9),
+    scale: (t) => 0.3 + 1.5 * ramp(t, 1.45, 2.7), rotation: (t) => 30 * ramp(t, 1.45, 2.9) } });
+  sc.fx(1.45, "burst", 540, 962, "#ffd23f", "#ffffff", 2.0, 0.7).shake(1.45, 19, 0.45).shake(2.0, 7, 0.3);
   sc.fx(2.1, "fire", 92, 962, "#39ff88", "#12b5a5", 0.62, 2.8).fx(2.1, "fire", 988, 962, "#ff8a3d", "#c62f3b", 0.62, 2.8);
   sc.camera(0, 1, 1.4).camera(1.4, 1.05, 0.45, 540, 962).camera(2.0, 1.0, 0.8).camera(3.0, 1.05, 2.0);
   sc.caption(fala);
@@ -166,7 +196,13 @@ function shot00a(fala) {
 function presentation(fala, species) {
   const jor = species === "jor";
   const pal = jor ? JOR : LEV;
-  const sc = new Scene(2.5, presentationBG(pal, jor ? "#063f38" : "#4a0f18"));
+  const sc = new Scene(2.5, null);
+  sc.prop("bgpar", presentationBG(pal, jor ? "#063f38" : "#4a0f18"), { x: -38, y: -67, z: 0, scale: 1.07,
+    anim: { x: (t) => -38 - 16 * Math.sin(Math.PI * clamp(t / 2.5, 0, 1)) } });
+  sc.prop("preswave", spiralWaveArt(pal.fx), { x: 540, y: 920, z: 12, scale: 1.5, opacity: 0.5, anim: {
+    rotation: (t) => (jor ? 1 : -1) * 70 * ramp(t, 0, 2.5),
+    scale: (t) => 1.35 + 0.3 * Math.sin(t * 2.6),
+    opacity: (t) => 0.28 + 0.3 * pulse(t, 0.2, 0.7, 2.0, 2.5) } });
   sc.layer("waterfg", waterFG(1120), 42);
   sc.prop("name", bigTextArt(pal.name, "#ffd23f"), { x: 540, y: 238, z: 92, anim: { scale: (t) => 0.85 + 0.15 * ramp(t, 0, 0.5) } });
   sc.prop("sub", pillArt(jor ? "A SERPENTE QUE ABRAÇA O MUNDO" : "O TERROR QUE DORME NO ABISMO", "#0b1020"),
@@ -182,7 +218,7 @@ function presentation(fala, species) {
     : [["MANDÍBULA", 98], ["BLINDAGEM", 95], ["HÁLITO", 94]], pal),
     { x: 540, y: 1406, z: 92, opacity: 0, anim: { opacity: (t) => ramp(t, 0.7, 1.1), y: (t) => 1406 + 70 * (1 - ramp(t, 0.7, 1.15)) } });
   sc.fx(1.35, "burst", jor ? 920 : 160, 640, pal.fx, "#ffffff", 0.9, 0.6);
-  sc.camera(0, 1.05, 2.5, 540, 960);
+  sc.camera(0, 1.0, 0.5, 540, 962).camera(0.5, 1.055, 2.0, jor ? 518 : 562, 965);
   sc.caption(fala);
   return sc;
 }
@@ -200,7 +236,7 @@ function shot01(fala, dur) {
     sc.prop(id, foamArt(), { x, y: 1080, z: 44, opacity: 0, anim: {
       opacity: (t) => pulse(t, 0.7, 1.3, 2.8, 3.8), scale: (t) => 0.55 + 0.55 * ramp(t, 0.7, 2.4) } });
   sc.shake(2.7, 12, 0.4);
-  sc.camera(0, 1, 2).camera(2.2, 1.05, 1.2, 540, 960).camera(3.8, 1, 1.2);
+  sc.camera(0, 1, 0.6, 518, 962).camera(0.8, 1.045, 1.3, 562, 965).camera(2.3, 1.055, 0.8, 540, 968).camera(3.4, 1.02, 0.9, 516, 962).camera(4.3, 1.05, 0.7, 556, 965); sc.impactWaves(2.7, 540, 960, JOR.fx, 1);
   return sc;
 }
 function shot02(fala, dur) {
@@ -215,7 +251,7 @@ function shot02(fala, dur) {
   sc.prop("venom", cloudArt(JOR.venom, 0.48), { x: 676, y: 896, z: 48, opacity: 0, anim: {
     opacity: (t) => pulse(t, 1.65, 1.95, 3.6, 4.6), scale: (t) => 0.45 + 0.85 * ramp(t, 1.65, 3.2), y: (t) => 896 + 190 * ramp(t, 1.8, 4.2) } });
   sc.fx(1.72, "impact", 662, 862, JOR.fx, "#d8ffe9", 1.5, 0.65).shake(1.72, 17, 0.45);
-  sc.camera(0.6, 1.05, 0.9, 560, 960).camera(2.8, 1, 1.0);
+  sc.camera(0, 1, 0.5, 540, 965).camera(0.6, 1.055, 0.9, 562, 965).camera(2.6, 1.018, 1.0, 516, 962).camera(3.7, 1.05, 1.3, 556, 965); sc.impactWaves(1.72, 662, 900, JOR.fx, 1);
   return sc;
 }
 function shot03(fala, dur) {
@@ -228,7 +264,7 @@ function shot03(fala, dur) {
   sc.prop("foamBite", foamArt(), { x: 380, y: 1080, z: 44, opacity: 0, anim: {
     opacity: (t) => pulse(t, 2.0, 2.3, 3.4, 4.3), scale: (t) => 0.6 + 0.8 * ramp(t, 2.0, 3.2) } });
   sc.fx(2.1, "impact", 372, 876, LEV.fx, "#ffffff", 1.6, 0.65).fx(2.1, "burst", 372, 900, LEV.fx, "#bfe8ff", 1.4, 0.7).shake(2.1, 19, 0.5);
-  sc.camera(0.8, 1.05, 1.0, 520, 960).camera(3.2, 1, 1.0);
+  sc.camera(0, 1, 0.5, 540, 965).camera(0.8, 1.055, 1.0, 518, 965).camera(2.9, 1.018, 1.0, 564, 962).camera(3.9, 1.05, 1.1, 524, 965); sc.impactWaves(2.1, 420, 910, LEV.fx, -1);
   return sc;
 }
 function shot04(fala, dur) {
@@ -247,7 +283,7 @@ function shot04(fala, dur) {
       opacity: (t) => pulse(t, at, at + 0.3, at + 1.4, at + 2.2), scale: (t) => 0.7 + 1.1 * ramp(t, at, at + 1.4) } });
   }
   sc;
-  sc.camera(1.2, 1.05, 1.0, 540, 960).camera(3.2, 1, 0.9).camera(4.0, 1.05, 0.7, 540, 960).camera(5.8, 1, 1.0);
+  sc.camera(0, 1, 0.6, 540, 965).camera(1.2, 1.055, 1.0, 562, 965).camera(3.0, 1.018, 0.9, 518, 962).camera(4.2, 1.055, 0.8, 540, 968).camera(5.6, 1.02, 1.0, 564, 962).camera(6.7, 1.05, 1.3, 524, 965); sc.impactWaves(2.3, 540, 900, JOR.fx, 1); sc.impactWaves(4.6, 540, 900, LEV.fx, -1);
   return sc;
 }
 const coilAroundLev = (t, head, k, rx = 262, ry = 208) =>
@@ -265,7 +301,7 @@ function shot05(fala, dur) {
           points: swimPoints(head, -1, t, 1.0, { phase: 2.1, sway: 1.5 }) };
       } });
   sc.fx(2.85, "burst", 724, 1010, JOR.fx, "#d8ffe9", 1.3, 0.7).shake(2.85, 13, 0.4);
-  sc.camera(0.8, 1.05, 1.4, 580, 960).camera(3.6, 1, 1.0);
+  sc.camera(0, 1, 0.5, 540, 965).camera(0.8, 1.05, 1.4, 566, 965).camera(3.4, 1.018, 1.0, 516, 962).camera(4.5, 1.05, 1.0, 556, 965); sc.impactWaves(2.85, 700, 980, JOR.fx, 1);
   return sc;
 }
 function shot06(fala, dur) {
@@ -283,7 +319,7 @@ function shot06(fala, dur) {
   sc.prop("vapor", cloudArt("#ffffff", 0.55), { x: 430, y: 1020, z: 47, opacity: 0, anim: {
     opacity: (t) => pulse(t, 2.0, 2.6, 4.3, 5.0), y: (t) => 1040 - 260 * ramp(t, 2.0, 4.8), scale: (t) => 0.7 + 0.7 * ramp(t, 2.0, 4.4) } });
   sc.fx(1.5, "burst", 560, 856, LEV.breath, "#ffe873", 1.3, 0.7).shake(1.5, 12, 0.4);
-  sc.camera(0.8, 1.05, 1.0, 560, 960).camera(3.8, 1, 1.0);
+  sc.camera(0, 1, 0.5, 540, 965).camera(0.8, 1.055, 1.0, 518, 965).camera(2.6, 1.018, 1.0, 564, 962).camera(3.8, 1.05, 1.2, 524, 965); sc.impactWaves(1.5, 500, 900, LEV.breath, -1);
   return sc;
 }
 function shot07(fala, dur) {
@@ -304,7 +340,7 @@ function shot07(fala, dur) {
   sc.prop("wakefoam", foamArt(), { x: 540, y: 1130, z: 44, anim: {
     scale: (t) => 1.1 + 0.8 * ramp(t, 0.8, 4.0), opacity: (t) => 0.55 + 0.4 * ramp(t, 0.8, 2.0) } });
   sc.shake(2.4, 12, 0.4);
-  sc.camera(0, 1, 2).camera(2.2, 1.05, 1.4, 540, 960).camera(4.0, 1, 1.0);
+  sc.camera(0, 1, 0.6, 562, 962).camera(0.8, 1.045, 1.3, 518, 965).camera(2.3, 1.055, 0.8, 540, 968).camera(3.4, 1.02, 0.9, 564, 962).camera(4.3, 1.05, 0.7, 524, 965); sc.impactWaves(2.4, 540, 1000, LEV.fx, -1);
   return sc;
 }
 function shot08(fala, dur) {
@@ -320,7 +356,7 @@ function shot08(fala, dur) {
           points: swimPoints(head, -1, t, 1.0, { phase: 2.1, drop: lerp(700, 520, k), sway: 0.7 }) };
       } });
   sc.fx(2.95, "stars", 760, 800, LEV.eye, "#ffffff", 1.1, 0.8).shake(2.95, 14, 0.45);
-  sc.camera(0.8, 1.05, 1.6, 600, 960).camera(3.8, 1, 1.0);
+  sc.camera(0, 1, 0.5, 540, 965).camera(0.8, 1.05, 1.6, 566, 965).camera(3.4, 1.018, 1.0, 516, 962).camera(4.4, 1.055, 0.6, 556, 968); sc.impactWaves(2.95, 720, 950, JOR.fx, 1);
   return sc;
 }
 function shot09(fala, dur) {
@@ -343,7 +379,7 @@ function shot09(fala, dur) {
   sc.prop("ring", ringArt(LEV.fx), { x: 726, y: 1100, z: 45, opacity: 0, anim: {
     opacity: (t) => pulse(t, 3.5, 3.85, 4.6, 5.0), scale: (t) => 0.5 + 1.3 * ramp(t, 3.5, 4.9) } });
   sc.fx(3.95, "burst", 726, 900, LEV.fx, "#ffffff", 1.5, 0.7).shake(3.95, 16, 0.5);
-  sc.camera(2.8, 1.05, 1.1, 600, 960).camera(4.3, 1, 0.7);
+  sc.camera(0, 1.02, 1.2, 518, 962).camera(1.4, 1.05, 1.2, 562, 965).camera(2.8, 1.055, 1.1, 566, 968).camera(4.1, 1.03, 0.9, 524, 965); sc.impactWaves(3.95, 726, 930, LEV.fx, -1);
   return sc;
 }
 function shot10(fala, dur) {
@@ -358,7 +394,7 @@ function shot10(fala, dur) {
     .shake(2.28, 24, 0.6);
   sc.prop("sinkfoam", foamArt(), { x: 300, y: 1120, z: 44, opacity: 0, anim: {
     opacity: (t) => pulse(t, 2.6, 3.2, 4.4, 5.0), scale: (t) => 0.7 + 0.9 * ramp(t, 2.6, 4.4) } });
-  sc.camera(1.0, 1.05, 1.0, 520, 960).camera(3.4, 1, 1.2);
+  sc.camera(0, 1, 0.5, 540, 965).camera(1.0, 1.055, 1.0, 518, 968).camera(2.9, 1.018, 1.0, 564, 962).camera(3.9, 1.05, 1.1, 524, 965); sc.impactWaves(2.28, 480, 930, LEV.fx, -1);
   return sc;
 }
 function shot11(fala, dur) {
@@ -376,7 +412,7 @@ function shot11(fala, dur) {
       } });
   sc.fx(1.5, "burst", 560, 700, LEV.fx, "#ffffff", 1.5, 0.8).fx(3.85, "stars", 716, 620, "#ffd23f", "#ffffff", 1.3, 1.0);
   sc.fx(2.2, "stars", 272, 1030, "#ffd23f", "#ffffff", 1.0, 1.2);
-  sc.camera(0, 1, 2).camera(2.4, 1.05, 1.4, 580, 960).camera(4.2, 1, 0.8);
+  sc.camera(0, 1, 0.6, 518, 962).camera(0.9, 1.05, 1.4, 562, 965).camera(2.8, 1.02, 1.0, 516, 962).camera(3.9, 1.055, 1.1, 556, 968); sc.impactWaves(1.5, 620, 820, LEV.fx, -1);
   return sc;
 }
 function shot12(fala, dur) {
@@ -398,7 +434,7 @@ function shot12(fala, dur) {
     scale: (t) => (0.7 + 0.3 * ramp(t, 1.6, 2.1)) * (1 + 0.035 * Math.sin(Math.max(0, t - 2.1) * 5)) } });
   sc.fx(1.9, "burst", 540, 1496, "#ffd23f", "#ffffff", 1.7, 0.8).shake(1.9, 12, 0.4);
   sc.fx(3.2, "stars", 706, 600, "#ffd23f", "#ffffff", 1.3, 1.2).fx(4.2, "stars", 300, 700, JOR.fx, "#ffffff", 1.1, 1.2);
-  sc.camera(0, 1, 2.4).camera(2.6, 1.05, 2.9, 540, 980);
+  sc.camera(0, 1, 0.6, 540, 965).camera(0.7, 1.05, 1.7, 562, 965).camera(2.7, 1.03, 1.3, 518, 962).camera(4.1, 1.055, 1.4, 556, 968); sc.impactWaves(1.9, 700, 900, LEV.fx, -1);
   return sc;
 }
 

@@ -40,3 +40,13 @@ workflow `render` (15 shots em paralelo, sem `cache: npm`).
 
 Assets 100% por código (animeStudio core, MIT; SVG desenhado em `art.mjs`).
 SFX sintetizados CC0 (`synth-sfx.py`).
+
+## v3 qualidade (2026-12-12)
+- Mar um pouco 3D: parallax fundo/meio/frente (fileiras de ondas senoidais
+  distantes + chuva / cristas de espuma em primeiro plano) + perspectiva;
+  navios maiores em três planos.
+- Mais câmera: pan/zoom/shake sincronizados em todos os shots (zoom
+  <=1,055, sem cortar legenda/medidor/cabeças).
+- Efeitos ondulados: anel senoidal + anel na superfície + onda senoidal na
+  cor da fera em cada impacto (mordida, colisão, hálito, aperto, mergulho);
+  espiral nas apresentações.

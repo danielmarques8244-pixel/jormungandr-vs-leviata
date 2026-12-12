@@ -316,3 +316,19 @@ export function ctaArt() {
     <text x="0" y="72" text-anchor="middle" font-family="${FONT}" font-size="72" font-weight="900" font-style="italic" fill="#ffd23f" stroke="#0b1020" stroke-width="8" paint-order="stroke">PRÓXIMA BATALHA!</text>
   </g>`;
 }
+
+// ---- v3: parallax do mar + efeitos ondulados (senoidais) na cor da fera
+export function waveRingArt(color){return `<g fill="none" stroke-linecap="round">${[86,146,212].map((r,i)=>`<path d="${Array.from({length:49},(_,k)=>{const a=k/48*Math.PI*2,rr=r+Math.sin(a*7+i*1.7)*15;return (k?"L":"M")+(Math.cos(a)*rr).toFixed(0)+","+(Math.sin(a)*rr*0.82).toFixed(0)}).join(" ")} Z" stroke="${i===1?"#ffffff":color}" stroke-width="${17-i*4}" opacity="${0.92-i*0.22}"/>`).join("")}</g>`;}
+export function sineWaveArt(dir,color){return `<g transform="scale(${dir} 1)" fill="none" stroke-linecap="round">${[-64,0,64].map((y0,i)=>`<path d="${Array.from({length:41},(_,k)=>{const x=-330+k*16.5;return (k?"L":"M")+x.toFixed(0)+","+(y0+Math.sin(k/40*Math.PI*4+i)*34).toFixed(0)}).join(" ")}" stroke="${i===1?"#ffffff":color}" stroke-width="${i===1?15:11}" opacity="${i===1?0.95:0.75}"/>`).join("")}<polygon points="352,0 292,-34 306,0 292,34" fill="${color}"/></g>`;}
+export function spiralWaveArt(color){return `<g fill="none" stroke-linecap="round"><path d="${Array.from({length:73},(_,k)=>{const a=k/72*Math.PI*5,r=18+k*3.4;return (k?"L":"M")+(Math.cos(a)*r).toFixed(0)+","+(Math.sin(a)*r*0.85).toFixed(0)}).join(" ")}" stroke="${color}" stroke-width="15" opacity="0.9"/><path d="${Array.from({length:73},(_,k)=>{const a=k/72*Math.PI*5+0.7,r=18+k*3.4;return (k?"L":"M")+(Math.cos(a)*r).toFixed(0)+","+(Math.sin(a)*r*0.85).toFixed(0)}).join(" ")}" stroke="#ffffff" stroke-width="6" opacity="0.8"/></g>`;}
+export function surfaceRingArt(color){return `<g fill="none" stroke-linecap="round">${[150,235,325].map((r,i)=>`<path d="${Array.from({length:49},(_,k)=>{const a=k/48*Math.PI*2,rr=r+Math.sin(a*6+i)*12;return (k?"L":"M")+(Math.cos(a)*rr).toFixed(0)+","+(Math.sin(a)*rr*0.24).toFixed(0)}).join(" ")} Z" stroke="${i===1?"#ffffff":color}" stroke-width="${13-i*3}" opacity="${0.9-i*0.2}"/>`).join("")}</g>`;}
+// Camada do meio: fileiras de ondas senoidais distantes + chuva + perspectiva
+export function midSeaArt(){const row=(y,amp,c,o,ph)=>`<path d="${Array.from({length:61},(_,k)=>{const x=-660+k*22;return (k?"L":"M")+x+","+(y+Math.sin(k/60*Math.PI*6+ph)*amp).toFixed(0)}).join(" ")} L660,${y+300} L-660,${y+300} Z" fill="${c}" opacity="${o}"/>`;
+ return `<g>${row(-260,20,"#155a7d",0.55,0)}${row(-150,26,"#0f4a6b",0.6,2)}${row(-20,32,"#0c3f5e",0.65,4)}
+ <g stroke="#bfe8ff" stroke-width="4" stroke-linecap="round" opacity="0.35">${Array.from({length:34},(_,i)=>{const x=-620+(i*173)%1240,y=-820+(i*211)%620;return `<path d="M${x},${y} L${x-26},${y+74}"/>`}).join("")}</g>
+ <g stroke="#7fd4f2" stroke-width="4" opacity="0.22">${[-560,-360,-160,40,240,440,600].map(x=>`<path d="M0,-300 L${x},560"/>`).join("")}</g></g>`;}
+// Frente: cristas de espuma senoidais translúcidas na base (mais rápidas)
+export function fgSeaArt(){const crest=(y,amp,c,o,ph)=>`<path d="${Array.from({length:61},(_,k)=>{const x=-660+k*22;return (k?"L":"M")+x+","+(y+Math.sin(k/60*Math.PI*5+ph)*amp).toFixed(0)}).join(" ")} L660,980 L-660,980 Z" fill="${c}" opacity="${o}"/>
+ <path d="${Array.from({length:61},(_,k)=>{const x=-660+k*22;return (k?"L":"M")+x+","+(y+Math.sin(k/60*Math.PI*5+ph)*amp).toFixed(0)}).join(" ")}" fill="none" stroke="#eafcff" stroke-width="8" opacity="0.42"/>`;
+ return `<g>${crest(700,34,"#0e5a7d",0.45,1)}${crest(835,42,"#083d59",0.58,3.4)}
+ ${Array.from({length:22},(_,i)=>`<circle cx="${-600+(i*197)%1200}" cy="${600+(i*89)%240}" r="${5+(i%4)*4}" fill="#eafcff" opacity="0.8"/>`).join("")}</g>`;}
