@@ -1,0 +1,34 @@
+name: extract
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract zip
+        run: |
+          set -e
+          ZIP=$(ls *.zip | head -n 1)
+          echo "zip: $ZIP"
+          mkdir -p /tmp/extracted
+          unzip -o "$ZIP" -d /tmp/extracted
+          SRC=/tmp/extracted
+          if [ ! -e "$SRC/.github" ] && [ ! -e "$SRC/package.json" ]; then
+            COUNT=$(find "$SRC" -mindepth 1 -maxdepth 1 | wc -l)
+            ONLY=$(find "$SRC" -mindepth 1 -maxdepth 1 -type d | head -n 1)
+            if [ "$COUNT" = "1" ] && [ -n "$ONLY" ]; then SRC="$ONLY"; fi
+          fi
+          echo "src: $SRC"
+          ls -la "$SRC"
+          cp -a "$SRC"/. .
+          rm -f "$ZIP"
+          rm -f .github/workflows/extract.yml
+          if [ -f .github/workflows/render.yml ]; then sed -i '/cache: npm/d' .github/workflows/render.yml; grep -n "cache" .github/workflows/render.yml || echo "cache line removed"; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          git commit -m "Extract code zip"
+          git push
