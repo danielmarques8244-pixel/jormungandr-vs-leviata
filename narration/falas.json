@@ -1,0 +1,92 @@
+[
+  {
+    "shot": "shot00a",
+    "arquivo": "audio_eletrizante/s00a.mp3",
+    "offset_s": 0.3,
+    "fala": "Jörmungandr contra Leviatã! Batalha de feras!"
+  },
+  {
+    "shot": "shot00b",
+    "arquivo": "audio_eletrizante/s00b.mp3",
+    "offset_s": 5.3,
+    "fala": "Jörmungandr, a serpente que abraça o mundo!"
+  },
+  {
+    "shot": "shot00c",
+    "arquivo": "audio_eletrizante/s00c.mp3",
+    "offset_s": 7.8,
+    "fala": "Leviatã, o terror que dorme no abismo!"
+  },
+  {
+    "shot": "shot01",
+    "arquivo": "audio_eletrizante/s01.mp3",
+    "offset_s": 10.3,
+    "fala": "O oceano inteiro se ergue em ondas colossais!"
+  },
+  {
+    "shot": "shot02",
+    "arquivo": "audio_eletrizante/s02.mp3",
+    "offset_s": 15.3,
+    "fala": "A serpente morde e o veneno escurece o mar!"
+  },
+  {
+    "shot": "shot03",
+    "arquivo": "audio_eletrizante/s03.mp3",
+    "offset_s": 20.3,
+    "fala": "Leviatã responde com mandíbulas de pesadelo!"
+  },
+  {
+    "shot": "shot04",
+    "arquivo": "audio_eletrizante/s04.mp3",
+    "offset_s": 25.3,
+    "fala": "Escamas gigantes colidem como continentes!"
+  },
+  {
+    "shot": "shot05",
+    "arquivo": "audio_eletrizante/s05.mp3",
+    "offset_s": 33.3,
+    "fala": "Jörmungandr enrola o corpo ao redor da fera!"
+  },
+  {
+    "shot": "shot06",
+    "arquivo": "audio_eletrizante/s06.mp3",
+    "offset_s": 38.8,
+    "fala": "Leviatã ferve o mar com o próprio hálito!"
+  },
+  {
+    "shot": "shot07",
+    "arquivo": "audio_eletrizante/s07.mp3",
+    "offset_s": 43.8,
+    "fala": "Navios somem só com o rastro dos dois!"
+  },
+  {
+    "shot": "shot08",
+    "arquivo": "audio_eletrizante/s08.mp3",
+    "offset_s": 48.8,
+    "fala": "A serpente do mundo aperta sem piedade!"
+  },
+  {
+    "shot": "shot09",
+    "arquivo": "audio_eletrizante/s09.mp3",
+    "offset_s": 53.8,
+    "fala": "Mas o abismo é a casa do Leviatã!"
+  },
+  {
+    "shot": "shot10",
+    "arquivo": "audio_eletrizante/s10.mp3",
+    "offset_s": 58.8,
+    "fala": "Uma mordida final rasga a escuridão!"
+  },
+  {
+    "shot": "shot11",
+    "arquivo": "audio_eletrizante/s11.mp3",
+    "offset_s": 63.8,
+    "fala": "Leviatã vence e o abismo volta a dormir!"
+  },
+  {
+    "shot": "shot12",
+    "arquivo": "audio_eletrizante/s12.mp3",
+    "offset_s": 68.8,
+    "fala": "Quem nada nesse mar? Comenta a próxima batalha!"
+  }
+]

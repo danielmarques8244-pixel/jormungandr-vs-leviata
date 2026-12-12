@@ -1,0 +1,10 @@
+{
+  "name": "video-jormungandr-vs-leviata",
+  "version": "1.0.0",
+  "license": "MIT",
+  "description": "Jörmungandr vs Leviatã — vídeo 2D 1080x1920, animeStudio, GitHub Actions",
+  "dependencies": {
+    "@anime-studio/core": "^0.6.2",
+    "@anime-studio/kit": "^0.6.2"
+  }
+}

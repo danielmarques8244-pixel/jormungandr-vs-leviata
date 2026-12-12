@@ -1,0 +1,353 @@
+{
+  "format": "toon-scene",
+  "version": 1,
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "duration": 5,
+  "background": "#14141c",
+  "characters": {
+    "a": "a.toon.json",
+    "b": "b.toon.json"
+  },
+  "actors": [
+    {
+      "id": "a",
+      "character": "a",
+      "x": 80,
+      "y": 1040,
+      "scale": 1.55
+    },
+    {
+      "id": "b",
+      "character": "b",
+      "x": 980,
+      "y": 1980,
+      "scale": 1.35,
+      "flip": true
+    }
+  ],
+  "props": [
+    {
+      "id": "vs",
+      "art": "<g><text x=\"0\" y=\"120\" text-anchor=\"middle\" font-family=\"DejaVu Sans, sans-serif\" font-size=\"360\" font-weight=\"900\" font-style=\"italic\" letter-spacing=\"10\" fill=\"#ffffff\" stroke=\"#111111\" stroke-width=\"26\" paint-order=\"stroke\" stroke-linejoin=\"round\" transform=\"skewX(-6)\">VS</text></g>",
+      "x": 540,
+      "y": 900,
+      "scale": 0.2,
+      "z": 11
+    },
+    {
+      "id": "banner",
+      "art": "<g transform=\"rotate(-2)\"><rect x=\"-420\" y=\"-65\" width=\"840\" height=\"130\" rx=\"16\" fill=\"#F6C543\" stroke=\"#111111\" stroke-width=\"6\"/><text x=\"0\" y=\"24\" text-anchor=\"middle\" font-family=\"DejaVu Sans, sans-serif\" font-size=\"64\" font-weight=\"900\" letter-spacing=\"2\" fill=\"#111111\" stroke=\"#111111\" stroke-width=\"1\" paint-order=\"stroke\" stroke-linejoin=\"round\">O MAR TEM MONSTROS</text></g>",
+      "x": 1300,
+      "y": 1185,
+      "scale": 1,
+      "z": 12
+    },
+    {
+      "id": "flameA",
+      "art": "<g><path d=\"M0,-130 C52,-55 66,10 40,72 L-40,72 C-66,10 -52,-55 0,-130 Z\" fill=\"#12b5a5\" stroke=\"#1c1c22\" stroke-width=\"5\" stroke-linejoin=\"round\"/><path d=\"M0,-62 C26,-20 32,22 18,66 L-18,66 C-32,22 -26,-20 0,-62 Z\" fill=\"#c2f2ec\"/></g>",
+      "x": 130,
+      "y": 700,
+      "scale": 1,
+      "opacity": 0,
+      "z": 13
+    },
+    {
+      "id": "flameB",
+      "art": "<g><path d=\"M0,-130 C52,-55 66,10 40,72 L-40,72 C-66,10 -52,-55 0,-130 Z\" fill=\"#0e4d64\" stroke=\"#1c1c22\" stroke-width=\"5\" stroke-linejoin=\"round\"/><path d=\"M0,-62 C26,-20 32,22 18,66 L-18,66 C-32,22 -26,-20 0,-62 Z\" fill=\"#bfe8e2\"/></g>",
+      "x": 950,
+      "y": 700,
+      "scale": 1,
+      "opacity": 0,
+      "z": 13
+    },
+    {
+      "id": "boltW",
+      "art": "<g><polygon points=\"26,-150 -58,10 -12,10 -34,150 66,-28 16,-28\" fill=\"#0e4d64\" stroke=\"#1c1c22\" stroke-width=\"6\" stroke-linejoin=\"round\"/></g>",
+      "x": 880,
+      "y": 600,
+      "scale": 0.9,
+      "opacity": 0,
+      "z": 13
+    }
+  ],
+  "layers": [
+    {
+      "id": "card-bg",
+      "art": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1080\" height=\"1920\" viewBox=\"0 0 1080 1920\">\n<defs><linearGradient id=\"goldGrad\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ffe9a3\"/><stop offset=\"0.5\" stop-color=\"#f6c543\"/><stop offset=\"1\" stop-color=\"#c98a12\"/></linearGradient><radialGradient id=\"vig\" cx=\"0.5\" cy=\"0.45\" r=\"0.85\"><stop offset=\"0.55\" stop-color=\"#000000\" stop-opacity=\"0\"/><stop offset=\"1\" stop-color=\"#000000\" stop-opacity=\"0.55\"/></radialGradient>\n<clipPath id=\"greenClip\"><polygon points=\"0,0 1080,0 1080,720 0,1210\"/></clipPath>\n<clipPath id=\"redClip\"><polygon points=\"0,1210 1080,720 1080,1920 0,1920\"/></clipPath></defs>\n<polygon points=\"0,0 1080,0 1080,720 0,1210\" fill=\"#45B877\"/>\n<g clip-path=\"url(#greenClip)\"><polygon points=\"540,420 2040,420 2011.1779206048457,712.6354830241924\" fill=\"#5CC98A\" opacity=\"0.55\"/><polygon points=\"540,420 1925.8192987669302,994.0251485476347 1787.2044184538179,1253.3553495294032\" fill=\"#5CC98A\" opacity=\"0.55\"/><polygon points=\"540,420 1600.6601717798214,1480.6601717798212 1373.3553495294034,1667.2044184538179\" fill=\"#5CC98A\" opacity=\"0.55\"/><polygon points=\"540,420 1114.0251485476347,1805.8192987669302 832.6354830241926,1891.1779206048457\" fill=\"#5CC98A\" opacity=\"0.55\"/><polygon points=\"540,420 540.0000000000001,1920 247.3645169758077,1891.1779206048457\" fill=\"#5CC98A\" opacity=\"0.55\"/><polygon points=\"540,420 -34.02514854763456,1805.8192987669302 -293.35534952940293,1667.204418453818\" fill=\"#5CC98A\" opacity=\"0.55\"/><polygon points=\"540,420 -520.6601717798212,1480.6601717798214 -707.2044184538181,1253.3553495294032\" fill=\"#5CC98A\" opacity=\"0.55\"/><polygon points=\"540,420 -845.8192987669302,994.0251485476348 -931.1779206048457,712.6354830241929\" fill=\"#5CC98A\" opacity=\"0.55\"/><polygon points=\"540,420 -960,420.00000000000017 -931.1779206048457,127.36451697580748\" fill=\"#5CC98A\" opacity=\"0.55\"/><polygon points=\"540,420 -845.8192987669304,-154.02514854763456 -707.2044184538181,-413.35534952940293\" fill=\"#5CC98A\" opacity=\"0.55\"/><polygon points=\"540,420 -520.6601717798214,-640.6601717798212 -293.35534952940327,-827.2044184538179\" fill=\"#5CC98A\" opacity=\"0.55\"/><polygon points=\"540,420 -34.02514854763547,-965.8192987669297 247.36451697580702,-1051.1779206048454\" fill=\"#5CC98A\" opacity=\"0.55\"/><polygon points=\"540,420 539.9999999999998,-1080 832.6354830241925,-1051.1779206048457\" fill=\"#5CC98A\" opacity=\"0.55\"/><polygon points=\"540,420 1114.0251485476351,-965.8192987669299 1373.3553495294027,-827.2044184538181\" fill=\"#5CC98A\" opacity=\"0.55\"/><polygon points=\"540,420 1600.660171779821,-640.6601717798214 1787.2044184538179,-413.35534952940327\" fill=\"#5CC98A\" opacity=\"0.55\"/><polygon points=\"540,420 1925.8192987669297,-154.02514854763558 2011.1779206048454,127.36451697580691\" fill=\"#5CC98A\" opacity=\"0.55\"/></g>\n<polygon points=\"0,1210 1080,720 1080,1920 0,1920\" fill=\"#A81E2C\"/>\n<g clip-path=\"url(#redClip)\"><polygon points=\"540,1500 2040,1500 2011.1779206048457,1792.6354830241924\" fill=\"#C04050\" opacity=\"0.55\"/><polygon points=\"540,1500 1925.8192987669302,2074.0251485476347 1787.2044184538179,2333.355349529403\" fill=\"#C04050\" opacity=\"0.55\"/><polygon points=\"540,1500 1600.6601717798214,2560.660171779821 1373.3553495294034,2747.204418453818\" fill=\"#C04050\" opacity=\"0.55\"/><polygon points=\"540,1500 1114.0251485476347,2885.81929876693 832.6354830241926,2971.177920604846\" fill=\"#C04050\" opacity=\"0.55\"/><polygon points=\"540,1500 540.0000000000001,3000 247.3645169758077,2971.177920604846\" fill=\"#C04050\" opacity=\"0.55\"/><polygon points=\"540,1500 -34.02514854763456,2885.81929876693 -293.35534952940293,2747.204418453818\" fill=\"#C04050\" opacity=\"0.55\"/><polygon points=\"540,1500 -520.6601717798212,2560.660171779821 -707.2044184538181,2333.355349529403\" fill=\"#C04050\" opacity=\"0.55\"/><polygon points=\"540,1500 -845.8192987669302,2074.0251485476347 -931.1779206048457,1792.635483024193\" fill=\"#C04050\" opacity=\"0.55\"/><polygon points=\"540,1500 -960,1500.0000000000002 -931.1779206048457,1207.3645169758074\" fill=\"#C04050\" opacity=\"0.55\"/><polygon points=\"540,1500 -845.8192987669304,925.9748514523654 -707.2044184538181,666.6446504705971\" fill=\"#C04050\" opacity=\"0.55\"/><polygon points=\"540,1500 -520.6601717798214,439.3398282201788 -293.35534952940327,252.79558154618212\" fill=\"#C04050\" opacity=\"0.55\"/><polygon points=\"540,1500 -34.02514854763547,114.1807012330703 247.36451697580702,28.82207939515456\" fill=\"#C04050\" opacity=\"0.55\"/><polygon points=\"540,1500 539.9999999999998,0 832.6354830241925,28.822079395154333\" fill=\"#C04050\" opacity=\"0.55\"/><polygon points=\"540,1500 1114.0251485476351,114.18070123307007 1373.3553495294027,252.7955815461819\" fill=\"#C04050\" opacity=\"0.55\"/><polygon points=\"540,1500 1600.660171779821,439.33982822017856 1787.2044184538179,666.6446504705967\" fill=\"#C04050\" opacity=\"0.55\"/><polygon points=\"540,1500 1925.8192987669297,925.9748514523644 2011.1779206048454,1207.364516975807\" fill=\"#C04050\" opacity=\"0.55\"/></g>\n<polygon points=\"0,1196 1080,706 1080,734 0,1224\" fill=\"#0d0d0d\"/>\n<polyline points=\"0,1210 1080,720\" fill=\"none\" stroke=\"#F6C543\" stroke-width=\"5\"/>\n<g stroke=\"#ffffff\" stroke-width=\"6\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n<polyline points=\"170,1135 198,1108 178,1092 212,1066\"/><polyline points=\"510,990 538,963 518,947 552,921\"/><polyline points=\"850,845 878,818 858,802 892,776\"/></g>\n<text x=\"12\" y=\"168\" font-family=\"DejaVu Sans, sans-serif\" font-size=\"104\" font-weight=\"900\" fill=\"url(#goldGrad)\" stroke=\"#111111\" stroke-width=\"15\" paint-order=\"stroke\" stroke-linejoin=\"round\">JÖRMUNGANDR</text>\n<rect x=\"14\" y=\"192\" width=\"330\" height=\"58\" rx=\"10\" fill=\"#0d3d24\" opacity=\"0.65\" stroke=\"#3CBF76\" stroke-width=\"4\"/>\n<text x=\"179\" y=\"233\" text-anchor=\"middle\" font-family=\"DejaVu Sans, sans-serif\" font-size=\"38\" font-weight=\"900\" letter-spacing=\"2\" fill=\"#3CBF76\" stroke=\"#111111\" stroke-width=\"2\" paint-order=\"stroke\" stroke-linejoin=\"round\">BATALHA</text>\n<text x=\"1068\" y=\"330\" text-anchor=\"end\" font-family=\"DejaVu Sans, sans-serif\" font-size=\"52\" font-weight=\"900\" letter-spacing=\"2\" fill=\"#F6C543\" stroke=\"#111111\" stroke-width=\"6\" paint-order=\"stroke\" stroke-linejoin=\"round\">NÓRDICA</text>\n<text x=\"1068\" y=\"402\" text-anchor=\"end\" font-family=\"DejaVu Sans, sans-serif\" font-size=\"42\" font-weight=\"900\" letter-spacing=\"2\" fill=\"#ffffff\" stroke=\"#111111\" stroke-width=\"6\" paint-order=\"stroke\" stroke-linejoin=\"round\">• SERPENTE DO MUNDO</text>\n<text x=\"1068\" y=\"464\" text-anchor=\"end\" font-family=\"DejaVu Sans, sans-serif\" font-size=\"42\" font-weight=\"900\" letter-spacing=\"2\" fill=\"#ffffff\" stroke=\"#111111\" stroke-width=\"6\" paint-order=\"stroke\" stroke-linejoin=\"round\">• VENENO</text>\n<text x=\"1068\" y=\"526\" text-anchor=\"end\" font-family=\"DejaVu Sans, sans-serif\" font-size=\"42\" font-weight=\"900\" letter-spacing=\"2\" fill=\"#ffffff\" stroke=\"#111111\" stroke-width=\"6\" paint-order=\"stroke\" stroke-linejoin=\"round\">• MAR REVOLTO</text>\n<text x=\"1068\" y=\"1830\" text-anchor=\"end\" font-family=\"DejaVu Sans, sans-serif\" font-size=\"150\" font-weight=\"900\" fill=\"url(#goldGrad)\" stroke=\"#111111\" stroke-width=\"15\" paint-order=\"stroke\" stroke-linejoin=\"round\">LEVIATÃ</text>\n<text x=\"12\" y=\"1560\" text-anchor=\"start\" font-family=\"DejaVu Sans, sans-serif\" font-size=\"52\" font-weight=\"900\" letter-spacing=\"2\" fill=\"#F6C543\" stroke=\"#111111\" stroke-width=\"6\" paint-order=\"stroke\" stroke-linejoin=\"round\">BÍBLICA</text>\n<text x=\"12\" y=\"1632\" text-anchor=\"start\" font-family=\"DejaVu Sans, sans-serif\" font-size=\"42\" font-weight=\"900\" letter-spacing=\"2\" fill=\"#ffffff\" stroke=\"#111111\" stroke-width=\"6\" paint-order=\"stroke\" stroke-linejoin=\"round\">• FERA DO ABISMO</text>\n<text x=\"12\" y=\"1694\" text-anchor=\"start\" font-family=\"DejaVu Sans, sans-serif\" font-size=\"42\" font-weight=\"900\" letter-spacing=\"2\" fill=\"#ffffff\" stroke=\"#111111\" stroke-width=\"6\" paint-order=\"stroke\" stroke-linejoin=\"round\">• ONDAS</text>\n<text x=\"12\" y=\"1756\" text-anchor=\"start\" font-family=\"DejaVu Sans, sans-serif\" font-size=\"42\" font-weight=\"900\" letter-spacing=\"2\" fill=\"#ffffff\" stroke=\"#111111\" stroke-width=\"6\" paint-order=\"stroke\" stroke-linejoin=\"round\">• ESCAMAS DE FERRO</text>\n<rect width=\"1080\" height=\"1920\" fill=\"url(#vig)\"/></svg>",
+      "z": -10
+    },
+    {
+      "id": "card-fg",
+      "art": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1080\" height=\"1920\" viewBox=\"0 0 1080 1920\"></svg>",
+      "z": 10
+    }
+  ],
+  "script": [
+    {
+      "at": 0,
+      "actor": "a",
+      "action": "walkTo",
+      "x": 330,
+      "y": 1040,
+      "duration": 0.7,
+      "clip": "walk"
+    },
+    {
+      "at": 0.7,
+      "actor": "b",
+      "action": "walkTo",
+      "x": 700,
+      "y": 1980,
+      "duration": 0.7,
+      "clip": "walk"
+    },
+    {
+      "at": 0,
+      "actor": "a",
+      "action": "play",
+      "clip": "idle"
+    },
+    {
+      "at": 0,
+      "actor": "b",
+      "action": "play",
+      "clip": "idle"
+    },
+    {
+      "at": 1.4,
+      "action": "fx",
+      "type": "lightning",
+      "x": 540,
+      "y": 900,
+      "duration": 0.6,
+      "scale": 0.88,
+      "color": "#04222e",
+      "fill": "#0e4d64"
+    },
+    {
+      "at": 1.5,
+      "action": "fx",
+      "type": "burst",
+      "x": 540,
+      "y": 900,
+      "duration": 0.6,
+      "scale": 1.8,
+      "color": "#0e4d64",
+      "fill": "#bfe8e2"
+    },
+    {
+      "at": 1.4,
+      "action": "shake",
+      "duration": 0.4,
+      "amount": 14
+    },
+    {
+      "at": 2,
+      "action": "fx",
+      "type": "fire",
+      "x": 130,
+      "y": 700,
+      "duration": 3,
+      "scale": 0.6,
+      "color": "#12b5a5",
+      "fill": "#c2f2ec"
+    },
+    {
+      "at": 2,
+      "action": "fx",
+      "type": "fire",
+      "x": 950,
+      "y": 700,
+      "duration": 3,
+      "scale": 0.6,
+      "color": "#0e4d64",
+      "fill": "#bfe8e2"
+    },
+    {
+      "at": 2.6,
+      "actor": "a",
+      "action": "play",
+      "clip": "howl"
+    },
+    {
+      "at": 2.6,
+      "actor": "b",
+      "action": "play",
+      "clip": "howl"
+    },
+    {
+      "at": 0,
+      "action": "camera",
+      "zoom": 1,
+      "duration": 1.4
+    },
+    {
+      "at": 1.4,
+      "action": "camera",
+      "zoom": 1.12,
+      "duration": 0.5
+    },
+    {
+      "at": 2,
+      "action": "camera",
+      "zoom": 1,
+      "duration": 0.8
+    },
+    {
+      "at": 2.8,
+      "action": "camera",
+      "zoom": 1.06,
+      "duration": 2.2
+    }
+  ],
+  "tracks": {
+    "props.vs.scale": [
+      [
+        0,
+        0.2
+      ],
+      [
+        1.4,
+        0.2
+      ],
+      [
+        1.7,
+        1.15
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        3.5,
+        1.08
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        4.5,
+        1.08
+      ],
+      [
+        5,
+        1
+      ]
+    ],
+    "props.vs.opacity": [
+      [
+        0,
+        0
+      ],
+      [
+        1.4,
+        0
+      ],
+      [
+        1.5,
+        1
+      ],
+      [
+        5,
+        1
+      ]
+    ],
+    "props.banner.x": [
+      [
+        0,
+        1300
+      ],
+      [
+        2,
+        1300
+      ],
+      [
+        2.5,
+        540
+      ],
+      [
+        5,
+        540
+      ]
+    ],
+    "props.banner.opacity": [
+      [
+        0,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2.1,
+        1
+      ],
+      [
+        5,
+        1
+      ]
+    ],
+    "props.flameA.opacity": [
+      [
+        0,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2.2,
+        1
+      ],
+      [
+        5,
+        1
+      ]
+    ],
+    "props.flameB.opacity": [
+      [
+        0,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2.2,
+        1
+      ],
+      [
+        5,
+        1
+      ]
+    ],
+    "props.boltW.opacity": [
+      [
+        0,
+        0
+      ],
+      [
+        1.4,
+        0
+      ],
+      [
+        1.6,
+        1
+      ],
+      [
+        5,
+        1
+      ]
+    ]
+  }
+}
