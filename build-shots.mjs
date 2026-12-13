@@ -95,8 +95,8 @@ class Scene {
   // Ondas do impacto: anel senoidal na cor da fera + anel na superficie
   impactWaves(at, x, y, color, dir = 1) { const tag = Math.round(at * 10);
     this.prop("wavering" + tag, waveRingArt(color), { x, y, z: 52, scale: 0.4, opacity: 0, anim: {
-      opacity: (t) => 0.72 * pulse(t, at - 0.05, at + 0.15, at + 0.85, at + 1.25),
-      scale: (t) => 0.4 + 0.95 * ramp(t, at, at + 1.1), rotation: (t) => 24 * ramp(t, at, at + 1.2) } });
+      opacity: (t) => 0.5 * pulse(t, at - 0.05, at + 0.15, at + 0.85, at + 1.25),
+      scale: (t) => 0.3 + 0.55 * ramp(t, at, at + 1.1), rotation: (t) => 24 * ramp(t, at, at + 1.2) } });
     this.prop("surfring" + tag, surfaceRingArt(color), { x, y: 1095, z: 46, scale: 0.5, opacity: 0, anim: {
       opacity: (t) => 0.85 * pulse(t, at, at + 0.2, at + 1.0, at + 1.5),
       scale: (t) => 0.5 + 1.35 * ramp(t, at, at + 1.4) } });
@@ -172,17 +172,17 @@ function shot00a(fala) {
     return { head, tilt: 10, jaw: 0.25 + 0.3 * pulse(t, 1.7, 2.0, 2.6, 3.0), tongue: pulse(t, 3.2, 3.4, 3.9, 4.1),
       points: coilPoints([452 + slide, 652], 292, 152, t, { turns: 1.25, start: -0.5 }) };
   } });
-  sc.serpent({ id: "lev", species: "lev", dir: -1, z: 30, scale: 0.8, pose: (t) => {
+  sc.serpent({ id: "lev", species: "lev", dir: -1, z: 30, scale: 0.72, pose: (t) => {
     const slide = 760 * (1 - ramp(t, 0.3, 1.25));
-    const head = [372 + slide, 1332 + osc(t, 2.0, 2) * 14];
+    const head = [286 + slide, 1306 + osc(t, 2.0, 2) * 14];
     return { head, tilt: 10, jaw: 0.25 + 0.35 * pulse(t, 2.0, 2.3, 2.9, 3.3),
-      points: coilPoints([622 + slide, 1372], 300, 156, t, { turns: 1.25, start: Math.PI + 0.5, dirSign: -1 }) };
+      points: coilPoints([408 + slide, 1422], 248, 132, t, { turns: 1.25, start: Math.PI + 0.5, dirSign: -1 }) };
   } });
   sc.prop("vs", vsBadgeArt(), { x: 540, y: 962, z: 95, scale: 0.2, anim: {
     scale: (t) => t < 1.4 ? 0.2 : 0.2 + 0.95 * ramp(t, 1.4, 1.62) + 0.05 * Math.sin(Math.max(0, t - 2.2) * 4) * ramp(t, 2.2, 2.6),
     rotation: (t) => -8 + 8 * ramp(t, 1.4, 1.7) } });
-  sc.prop("banner", bannerArt("O MAR VAI FERVER!"), { x: 540, y: 1196, z: 94, opacity: 0, anim: {
-    opacity: (t) => ramp(t, 1.9, 2.2), y: (t) => 1196 + 90 * (1 - ramp(t, 1.9, 2.3)) } });
+  sc.prop("banner", bannerArt("O MAR VAI FERVER!"), { x: 540, y: 1200, z: 94, opacity: 0, anim: {
+    opacity: (t) => ramp(t, 1.9, 2.2), y: (t) => 1200 + 90 * (1 - ramp(t, 1.9, 2.3)) } });
   sc.prop("vswave", waveRingArt("#ffd23f"), { x: 540, y: 962, z: 60, scale: 0.3, opacity: 0, anim: {
     opacity: (t) => 0.9 * pulse(t, 1.45, 1.65, 2.4, 2.9),
     scale: (t) => 0.3 + 1.5 * ramp(t, 1.45, 2.7), rotation: (t) => 30 * ramp(t, 1.45, 2.9) } });
@@ -234,7 +234,7 @@ function shot01(fala, dur) {
     { pose: levPose([[0, 760, 1280, 18, 0.1], [1.9, 760, 830, 12, 0.6], [2.8, 760, 808, 16, 0.75], [3.8, 760, 836, 6, 0.15], [5, 760, 824, 6, 0.1]]) });
   for (const [id, x] of [["foamJ", 300], ["foamL", 780]])
     sc.prop(id, foamArt(), { x, y: 1080, z: 44, opacity: 0, anim: {
-      opacity: (t) => pulse(t, 0.7, 1.3, 2.8, 3.8), scale: (t) => 0.55 + 0.55 * ramp(t, 0.7, 2.4) } });
+      opacity: (t) => 0.72 * pulse(t, 0.7, 1.3, 2.8, 3.8), scale: (t) => 0.45 + 0.45 * ramp(t, 0.7, 2.4) } });
   sc.shake(2.7, 12, 0.4);
   sc.camera(0, 1, 0.6, 518, 962).camera(0.8, 1.045, 1.3, 562, 965).camera(2.3, 1.055, 0.8, 540, 968).camera(3.4, 1.02, 0.9, 516, 962).camera(4.3, 1.05, 0.7, 556, 965); sc.impactWaves(2.7, 540, 960, JOR.fx, 1);
   return sc;
@@ -278,7 +278,7 @@ function shot04(fala, dur) {
         [3.9, 794, 796, 16, 0.7], [4.7, 638, 852, 0, 0.25], [5.6, 774, 876, -8, 0.4], [7.0, 760, 832, 8, 0.15], [8, 760, 824, 6, 0.1]]) });
   for (const at of [2.2, 4.7]) {
     sc.fx(at, "shockwave", 540, 920, "#bfe8ff", "#ffffff", 1.5, 0.9)
-      .fx(at, "burst", 540, 860, JOR.fx, LEV.fx, 1.8, 0.75).shake(at, 22, 0.55);
+      .fx(at, "burst", 540, 860, JOR.fx, LEV.fx, 1.35, 0.75).shake(at, 22, 0.55);
     sc.prop(at < 3 ? "foamA" : "foamB", foamArt(), { x: 540, y: 1100, z: 44, opacity: 0, anim: {
       opacity: (t) => pulse(t, at, at + 0.3, at + 1.4, at + 2.2), scale: (t) => 0.7 + 1.1 * ramp(t, at, at + 1.4) } });
   }
@@ -313,7 +313,7 @@ function shot06(fala, dur) {
       { points: (t, head) => coilAroundLev(t, head, 1 - ramp(t, 1.3, 2.9)) }) },
     { pose: levPose([[0, 760, 836, 8, 0.2], [0.9, 786, 792, 20, 0.95], [1.5, 752, 824, 2, 0.9], [3.4, 748, 836, -4, 0.8], [4.4, 760, 832, 6, 0.2], [5, 760, 824, 6, 0.1]]) });
   sc.prop("steam", steamConeArt(-1), { x: 566, y: 856, z: 28, opacity: 0, rotation: 17, anim: {
-    opacity: (t) => 0.82 * pulse(t, 1.35, 1.7, 3.4, 4.1), scale: (t) => 0.3 + 0.5 * ramp(t, 1.35, 2.1) } });
+    opacity: (t) => 0.92 * pulse(t, 1.35, 1.7, 3.4, 4.1), scale: (t) => 0.35 + 0.78 * ramp(t, 1.35, 2.1) } });
   sc.prop("boilfoam", foamArt("#ffffff"), { x: 430, y: 1120, z: 45, opacity: 0, anim: {
     opacity: (t) => pulse(t, 1.8, 2.3, 4.2, 4.9), scale: (t) => 0.8 + 0.9 * ramp(t, 1.8, 3.6) } });
   sc.prop("vapor", cloudArt("#ffffff", 0.55), { x: 430, y: 1020, z: 47, opacity: 0, anim: {
@@ -430,9 +430,9 @@ function shot12(fala, dur) {
           points: coilPoints([694, 1030], 278, 215, t, { turns: 1.6, start: Math.PI + 0.8, dirSign: -1, sink: 60 }) };
       } });
   sc.prop("cta", ctaArt(), { x: 540, y: 1496, z: 95, opacity: 0, anim: {
-    opacity: (t) => ramp(t, 1.6, 2.0),
-    scale: (t) => (0.7 + 0.3 * ramp(t, 1.6, 2.1)) * (1 + 0.035 * Math.sin(Math.max(0, t - 2.1) * 5)) } });
-  sc.fx(1.9, "burst", 540, 1496, "#ffd23f", "#ffffff", 1.7, 0.8).shake(1.9, 12, 0.4);
+    opacity: (t) => ramp(t, 0.9, 1.3),
+    scale: (t) => (0.7 + 0.3 * ramp(t, 0.9, 1.4)) * (1 + 0.035 * Math.sin(Math.max(0, t - 1.4) * 5)) } });
+  sc.fx(1.25, "burst", 540, 1340, "#ffd23f", "#ffffff", 1.7, 0.8).shake(1.25, 12, 0.4);
   sc.fx(3.2, "stars", 706, 600, "#ffd23f", "#ffffff", 1.3, 1.2).fx(4.2, "stars", 300, 700, JOR.fx, "#ffffff", 1.1, 1.2);
   sc.camera(0, 1, 0.6, 540, 965).camera(0.7, 1.05, 1.7, 562, 965).camera(2.7, 1.03, 1.3, 518, 962).camera(4.1, 1.055, 1.4, 556, 968); sc.impactWaves(1.9, 700, 900, LEV.fx, -1);
   return sc;
