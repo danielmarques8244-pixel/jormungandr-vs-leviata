@@ -10,4 +10,5 @@ Style: Default,DejaVu Sans,46,&H00FFFFFF,&H00000000,-1,2,60
 
 [Events]
 Format: Layer, Start, End, Style, Text
-Dialogue: 0,0:00:00.30,0:00:03.63,Default,Jörmungandr contra Leviatã! Batalha de feras!
+Dialogue: 0,0:00:00.30,0:00:03.20,Default,Quem vai batalhar hoje?
+Dialogue: 0,0:00:03.25,0:00:04.85,Default,Jörmungandr no time amarelo, Leviatã no time preto!

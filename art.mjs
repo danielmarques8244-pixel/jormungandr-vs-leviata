@@ -49,7 +49,7 @@ export function captionArt(text) {
   const font = 46, lh = 56, y0 = -((lines.length - 1) * lh) / 2 + 16;
   const tspans = lines.map((l, i) =>
     `<text x="0" y="${(y0 + i * lh).toFixed(0)}" text-anchor="middle" font-family="${FONT}" font-size="${font}" font-weight="700" fill="#ffffff" stroke="#000000" stroke-width="7" paint-order="stroke">${esc(l)}</text>`).join("");
-  return `<g><rect x="-470" y="-78" width="940" height="156" rx="26" fill="#050b18" opacity="0.62"/>${tspans}</g>`;
+  return `<g><rect x="-470" y="-78" width="940" height="156" rx="26" fill="#050b18" opacity="0.86"/>${tspans}</g>`;
 }
 
 // ---------- medidor MARÉ (fundo visível, preenchimento alinhado ao %)
@@ -144,13 +144,13 @@ export function waterFG(y = 1040) {
 
 // ---------- serpente: segmentos, barbatana, cauda, cabeça, mandíbula
 export function segmentArt(pal, variant = 0) {
-  const fill = variant ? pal.dark : pal.color;
+  // r3: corpo continuo (mesmo tom, contorno fino) — antes lia como contas
   return `<g>
-    <circle r="57" fill="${fill}" stroke="${pal.deep}" stroke-width="6"/>
-    <path d="M -46 18 A 50 50 0 0 0 46 18 A 58 40 0 0 1 -46 18 Z" fill="${pal.belly}" opacity="0.62"/>
-    <path d="M -34 -26 A 44 44 0 0 1 30 -34" fill="none" stroke="${pal.belly}" stroke-width="7" stroke-linecap="round" opacity="0.55"/>
-    <path d="M -40 2 A 46 46 0 0 1 40 2" fill="none" stroke="${pal.deep}" stroke-width="5" opacity="0.5"/>
-    <ellipse cx="-18" cy="-30" rx="17" ry="9" fill="#ffffff" opacity="0.13" transform="rotate(-24 -18 -30)"/>
+    <ellipse rx="54" ry="72" fill="${pal.color}" stroke="${pal.deep}" stroke-width="3"/>
+    <path d="M -42 30 A 48 62 0 0 0 42 30 A 54 46 0 0 1 -42 30 Z" fill="${pal.belly}" opacity="0.35"/>
+    <path d="M -34 -40 A 44 58 0 0 1 30 -48" fill="none" stroke="${pal.belly}" stroke-width="6" stroke-linecap="round" opacity="0.4"/>
+    <path d="M -44 8 A 50 64 0 0 1 44 8" fill="none" stroke="${pal.deep}" stroke-width="3.5" opacity="0.28"/>
+    <ellipse cx="-18" cy="-40" rx="16" ry="8" fill="#ffffff" opacity="0.13" transform="rotate(-24 -18 -40)"/>
   </g>`;
 }
 export function finArt(pal, armored = false) {
@@ -177,7 +177,9 @@ export function headArt(species, dir = 1) {
     <polygon points="158,2 146,2 152,52" fill="#ffffff" stroke="#c9d6d2" stroke-width="2"/>
     <polygon points="112,6 102,6 107,38" fill="#ffffff"/>
     <polygon points="70,8 61,8 65,32" fill="#ffffff"/>
-    <path d="M -40 -30 A 60 60 0 0 1 -34 8 M -8 -44 A 66 66 0 0 1 -2 10" fill="none" stroke="${JOR.deep}" stroke-width="5" opacity="0.5"/>`
+    <path d="M -40 -30 A 60 60 0 0 1 -34 8 M -8 -44 A 66 66 0 0 1 -2 10" fill="none" stroke="${JOR.deep}" stroke-width="5" opacity="0.5"/>
+    <path d="M -18 -88 Q -34 -150 -78 -168 Q -52 -112 -44 -76 Z M 30 -92 Q 30 -156 -6 -186 Q 34 -140 52 -88 Z" fill="#ffd23f" stroke="${JOR.deep}" stroke-width="6" stroke-linejoin="round"/>
+    <circle cx="52" cy="-52" r="30" fill="${JOR.eye}" opacity="0.22"/>`
   : `
     <path d="M -92 -20 L -168 -96 L -128 -8 L -184 26 L -104 34 L -140 104 L -70 52 Z" fill="#5b7d8c" stroke="#22343f" stroke-width="7" stroke-linejoin="round"/>
     <path d="M -100 -62 Q -16 -118 84 -96 Q 176 -76 202 -28 Q 210 -4 184 4 L 30 14 Q -72 16 -100 -6 Q -118 -34 -100 -62 Z" fill="${LEV.color}" stroke="${LEV.deep}" stroke-width="9" stroke-linejoin="round"/>
@@ -188,7 +190,9 @@ export function headArt(species, dir = 1) {
     <path d="M 16 -92 L 96 -78 L 88 -60 L 26 -70 Z" fill="#22343f"/>
     ${[176, 146, 116, 86, 56].map((x, i) => `<polygon points="${x},4 ${x - 17},4 ${x - 8},${44 - i * 4}" fill="#ffffff" stroke="#b9c9d8" stroke-width="2"/>`).join("")}
     <path d="M 128 -6 Q 196 34 236 22 M 118 8 Q 176 62 224 66" fill="none" stroke="${LEV.belly}" stroke-width="7" stroke-linecap="round"/>
-    <path d="M -52 -38 A 64 64 0 0 1 -44 10 M -18 -52 A 70 70 0 0 1 -10 12" fill="none" stroke="${LEV.deep}" stroke-width="6" opacity="0.55"/>`;
+    <path d="M -52 -38 A 64 64 0 0 1 -44 10 M -18 -52 A 70 70 0 0 1 -10 12" fill="none" stroke="${LEV.deep}" stroke-width="6" opacity="0.55"/>
+    ${[-30,16,62].map(x=>`<circle cx="${x}" cy="-84" r="10" fill="#ffd23f" stroke="#22343f" stroke-width="4"/>`).join("")}
+    <circle cx="58" cy="-56" r="31" fill="${LEV.eye}" opacity="0.22"/>`;
   return `<g transform="scale(${dir} 1)">${inner}</g>`;
 }
 export function jawArt(species, dir = 1) {
@@ -217,8 +221,8 @@ export function foamArt(color = "#eafcff") {
 }
 export function waveWallArt() {
   return `<g>
-    <path d="M -300 260 Q -320 -160 -60 -330 Q 190 -470 320 -250 Q 210 -300 190 -170 Q 300 -60 260 260 Z" fill="#0d4f73" opacity="0.94"/>
-    <path d="M -210 240 Q -220 -80 -40 -210 Q 110 -310 205 -190" fill="none" stroke="#7fd4f2" stroke-width="10" stroke-linecap="round" opacity="0.35"/>
+    <path d="M -300 260 Q -320 -160 -60 -330 Q 190 -470 320 -250 Q 210 -300 190 -170 Q 300 -60 260 260 Z" fill="#17698c" opacity="0.94"/>
+    <path d="M -210 240 Q -220 -80 -40 -210 Q 110 -310 205 -190" fill="none" stroke="#aee9ff" stroke-width="11" stroke-linecap="round" opacity="0.65"/>
     ${[[-250, -180], [-90, -320], [90, -370], [250, -270], [300, -90]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="20" fill="#eafcff" opacity="0.9"/>`).join("")}
   </g>`;
 }
@@ -226,15 +230,16 @@ export function cloudArt(color, opacity = 0.75) {
   let s = "";
   for (let i = 0; i < 8; i++) {
     const x = -150 + i * 44, y = Math.sin(i * 1.7) * 42;
-    s += `<circle cx="${x}" cy="${y}" r="${52 + (i % 3) * 20}" fill="${color}" opacity="${opacity}"/>`;
+    s += `<circle cx="${x}" cy="${y}" r="${34 + (i % 3) * 13}" fill="${color}" opacity="${opacity * 0.62}"/>`; // r4 menor/translucido
   }
   return `<g>${s}</g>`;
 }
 export function steamConeArt(dir = 1) {
   const inner = `
-    <path d="M 0 -34 Q 240 -130 440 -52 Q 510 0 440 60 Q 240 140 0 40 Q -40 0 0 -34 Z" fill="${LEV.breath}" opacity="0.34"/>
-    <path d="M 0 -18 Q 200 -80 380 -30 Q 440 4 372 38 Q 190 92 0 24 Z" fill="#ffb03d" opacity="0.45"/>
-    <path d="M 0 -6 Q 140 -38 272 -8 Q 312 8 264 22 Q 130 46 0 12 Z" fill="#ffe873" opacity="0.6"/>
+    <!-- r2 cone pontudo, sem oval -->
+    <path d="M 0 -40 Q 260 -104 500 -34 L 580 0 L 492 42 Q 250 112 0 46 Q -36 0 0 -40 Z" fill="${LEV.breath}" opacity="0.34"/>
+    <path d="M 4 -22 Q 220 -66 452 -16 L 516 2 L 444 28 Q 215 74 4 30 Z" fill="#ffb03d" opacity="0.5"/>
+    <path d="M 8 -9 Q 160 -34 330 -8 L 392 2 L 322 17 Q 155 40 8 15 Z" fill="#ffe873" opacity="0.68"/>
     ${[100, 190, 290, 390].map((x, i) => `<circle cx="${x}" cy="${-70 + i * 34}" r="${30 + i * 8}" fill="#ffffff" opacity="0.55"/>`).join("")}`;
   return `<g transform="scale(${dir} 1)">${inner}</g>`;
 }

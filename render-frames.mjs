@@ -18,11 +18,9 @@ export function pngAt(scene, t, width = 540) {
   return r.render().asPng();
 }
 const SAMPLES = [
-  ["shot00a", 0.6], ["shot00a", 2.6], ["shot00b", 1.5], ["shot00c", 1.5],
-  ["shot01", 2.5], ["shot02", 1.75], ["shot02", 2.6], ["shot03", 1.95],
-  ["shot04", 2.3], ["shot05", 3.4], ["shot06", 2.4], ["shot07", 2.8],
-  ["shot08", 3.4], ["shot09", 1.5], ["shot09", 4.2], ["shot10", 2.3],
-  ["shot11", 2.0], ["shot12", 3.2],
+  ["shot00a", 1.2], ["shot00a", 4.3], ["shot00b", 1.4], ["shot00c", 1.4],
+  ["shot01", 0.3], ["shot02", 2.0], ["shot04", 2.3], ["shot06", 1.8],
+  ["shot10", 2.5], ["shot11", 2.0], ["shot12", 3.2],
 ];
 if (import.meta.url === `file://${process.argv[1]}`) {
   const out = process.argv[2] || "frames";

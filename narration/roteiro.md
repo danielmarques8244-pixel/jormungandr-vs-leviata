@@ -1,10 +1,10 @@
 # Roteiro — Jörmungandr vs Leviatã (refeito, 74 s)
 
-Narração eletrizante desde o cartão. Cada fala descreve a ação que acontece na tela naquele shot.
+Narração eletrizante desde a roleta. Grafia corrigida do texto da roleta: "QUEM VAI BATALHAR HOJE?". Cada fala descreve a ação que acontece na tela naquele shot.
 
 | Shot | Início da fala | Fala | Ação na tela |
 |---|---|---|---|
-| shot00a | 0.3s | Jörmungandr contra Leviatã! Batalha de feras! | Cartão VS: verde cima/vermelho baixo, serpentes enroladas, slam do VS |
+| shot00a | 0.3s | Quem vai batalhar hoje? Jörmungandr no time amarelo, Leviatã no time preto! | Roleta amarelo/preto girando, para ~3,2s e revela os times com as serpentes enroladas dos lados |
 | shot00b | 5.3s | Jörmungandr, a serpente que abraça o mundo! | Jörmungandr enrolada em anel + barras de poder |
 | shot00c | 7.8s | Leviatã, o terror que dorme no abismo! | Leviatã enrolado em anel + barras de poder |
 | shot01 | 10.3s | O oceano inteiro se ergue em ondas colossais! | As duas emergem do mar, onda-parede sobe, navios ao fundo |

@@ -10,4 +10,4 @@ Style: Default,DejaVu Sans,46,&H00FFFFFF,&H00000000,-1,2,60
 
 [Events]
 Format: Layer, Start, End, Style, Text
-Dialogue: 0,0:00:00.30,0:00:03.49,Default,A serpente morde e o veneno escurece o mar!
+Dialogue: 0,0:00:00.30,0:00:04.45,Default,A serpente morde e o veneno escurece o mar!

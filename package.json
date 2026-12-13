@@ -1,9 +1,9 @@
 {
-  "name": "video-jormungandr-vs-leviata-refeito",
+  "name": "video-jormungandr-vs-leviata-v5",
   "version": "1.0.0",
   "license": "MIT",
   "type": "module",
-  "description": "Jörmungandr vs Leviatã refeito — serpentes segmentadas por código, animeStudio, 1080x1920 30fps 74s sem áudio",
+  "description": "Jörmungandr vs Leviatã v5 — roleta amarelo/preto, HUD de luta, serpentes segmentadas detalhadas, câmera afastada+zoom estratégico, 1080x1920 30fps 74s sem áudio",
   "scripts": {
     "build": "node build-shots.mjs",
     "validate": "node validate-scenes.mjs",
