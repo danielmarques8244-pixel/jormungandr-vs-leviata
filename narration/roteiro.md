@@ -4,7 +4,7 @@ Narração eletrizante desde a roleta. Grafia corrigida do texto da roleta: "QUE
 
 | Shot | Início da fala | Fala | Ação na tela |
 |---|---|---|---|
-| shot00a | 0.3s | Quem vai batalhar hoje? Jörmungandr no time amarelo, Leviatã no time preto! | Roleta amarelo/preto girando, para ~3,2s e revela os times com as serpentes enroladas dos lados |
+| shot00a | 0.25s | Quem vai batalhar hoje? No time amarelo vai ter Jörmungandr! Time preto vai ter Leviatã! | Roleta DUPLA: cima amarela/caveira para 1,55s (Jörmungandr), baixo preta/ankh para devagar 3,15s (Leviatã), nomes de vários deuses; cartão diagonal 4,05s |
 | shot00b | 5.3s | Jörmungandr, a serpente que abraça o mundo! | Jörmungandr enrolada em anel + barras de poder |
 | shot00c | 7.8s | Leviatã, o terror que dorme no abismo! | Leviatã enrolado em anel + barras de poder |
 | shot01 | 10.3s | O oceano inteiro se ergue em ondas colossais! | As duas emergem do mar, onda-parede sobe, navios ao fundo |
@@ -16,8 +16,8 @@ Narração eletrizante desde a roleta. Grafia corrigida do texto da roleta: "QUE
 | shot07 | 43.8s | Navios somem só com o rastro dos dois! | Onda gigante vira 3 navios no rastro das feras |
 | shot08 | 48.8s | A serpente do mundo aperta sem piedade! | Anéis apertam, Leviatã espremido |
 | shot09 | 53.8s | Mas o abismo é a casa do Leviatã! | Leviatã mergulha, some e emerge rompendo os anéis |
-| shot10 | 58.8s | Uma mordida final rasga a escuridão! | No escuro, mordida final no pescoço da Jörmungandr |
-| shot11 | 63.8s | Leviatã vence e o abismo volta a dormir! | Leviatã erguido rugindo; Jörmungandr afundada em anel |
-| shot12 | 68.8s | Quem nada nesse mar? Comenta a próxima batalha! | CTA pulsando + Leviatã vitorioso |
+| shot10 | 58.8s | Uma mordida final rasga a escuridão! | No escuro, mordida final DECAPITA a Jörmungandr (cabeça separa em 2,42s do shot, texto DECAPITOU!) |
+| shot11 | 63.8s | Leviatã vence e o abismo volta a dormir! | Leviatã erguido rugindo; cabeça cortada afundando pro abismo e corpo sem cabeça descendo devagar |
+| shot12 | 68.8s | Quem nada nesse mar? Comenta a próxima batalha! | CTA pulsando + Leviatã vitorioso; cabeça/corpo no fundo do abismo |
 
 CTA final na tela: **COMENTA A PRÓXIMA BATALHA!**

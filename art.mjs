@@ -1,3 +1,9 @@
+// Gerado de batalhas-assets (templates/) — não editar à mão; edite o asset em batalhas-assets/personagens/ e rode sincronizar.mjs.
+import { JOR, segmentArt, finArt, tailArt, headArt as jorHead, jawArt as jorJaw } from "./assets/jormungandr.mjs";
+import { LEV, headArt as levHead, jawArt as levJaw } from "./assets/leviata.mjs";
+export { JOR, LEV, segmentArt, finArt, tailArt };
+export const headArt = (species, dir = 1) => species === "jor" ? jorHead(dir) : levHead(dir);
+export const jawArt = (species, dir = 1) => species === "jor" ? jorJaw(dir) : levJaw(dir);
 // Arte 100% por código (SVG) — refação 10: Jörmungandr vs Leviatã.
 // Serpentes de verdade: corpo segmentado sem patas (ver serpents.mjs),
 // cabeça/mandíbula próprias, mar com ondas/navios/tempestade.
@@ -7,14 +13,7 @@
 // da fala, cenário temático de verdade, nada cortado nas bordas.
 
 export const W = 1080, H = 1920;
-export const JOR = { // Jörmungandr — protetor, verde/teal, veneno neon
-  name: "JÖRMUNGANDR", color: "#12b5a5", dark: "#0a6e63", deep: "#06463f",
-  belly: "#b8f1e4", fin: "#2ee6c8", eye: "#ffd23f", fx: "#39ff88", venom: "#39ff88",
-};
-export const LEV = { // Leviatã — caçador, azul-petróleo blindado, hálito laranja
-  name: "LEVIATÃ", color: "#14607f", dark: "#0e4d64", deep: "#072f42",
-  belly: "#9fd4e8", fin: "#5b7d8c", eye: "#ff4d3d", fx: "#2ea8c9", breath: "#ff8a3d",
-};
+
 const FONT = "DejaVu Sans, sans-serif";
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 
@@ -115,18 +114,39 @@ export function seaBG(variant = "storm") {
   if (!dark) for (let i = 0; i < 4; i++)
     rays += `<polygon points="${180 + i * 240},1040 ${330 + i * 240},1040 ${470 + i * 240},1920 ${250 + i * 240},1920" fill="#bfe8ff" opacity="0.07"/>`;
   const bolt = dark ? "" : `<polygon points="856,170 800,380 848,380 776,600 916,350 862,350 922,170" fill="#ffe873" opacity="0.16"/>`;
+  // v6.1 base do mar: horizonte legível (linha de luz + espuma distante),
+  // reflexo da lua cintilando na superfície e faixas de profundidade.
+  let horizonFoam = "", moonGlitter = "", depthBands = "";
+  for (let i = 0; i < 16; i++) {
+    const x = 18 + i * 68 + ((i * 29) % 26), w = 26 + (i % 4) * 12;
+    horizonFoam += `<rect x="${x}" y="${676 + (i % 3) * 9}" width="${w}" height="5" rx="2.5" fill="#dff6ff" opacity="${0.34 + (i % 3) * 0.12}"/>`;
+  }
+  for (let i = 0; i < 15; i++) {
+    const y = 716 + i * 52, w = 34 + i * 9, x = 836 - w / 2 + ((i * 37) % 44) - 22;
+    moonGlitter += `<rect x="${x.toFixed(0)}" y="${y}" width="${w}" height="${5 + (i % 3) * 2}" rx="3" fill="#e8f4ff" opacity="${(0.3 - i * 0.013).toFixed(2)}"/>`;
+  }
+  for (let i = 0; i < 5; i++) {
+    const y = 980 + i * 180;
+    depthBands += `<ellipse cx="540" cy="${y}" rx="${400 + i * 20}" ry="${52 + i * 12}" fill="#02121f" opacity="${0.1 + i * 0.035}"/>
+      <path d="M ${60 + (i % 3) * 90} ${y - 64} Q 540 ${y - 118 - i * 8} ${1020 - (i % 2) * 80} ${y - 64}" fill="none" stroke="#7fd4f2" stroke-width="4" stroke-linecap="round" opacity="${0.16 - i * 0.02}"/>`;
+  }
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
   <defs>
     <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky1}"/><stop offset="1" stop-color="${sky2}"/></linearGradient>
-    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sea1}"/><stop offset="1" stop-color="${sea2}"/></linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sea1}"/><stop offset="0.42" stop-color="${dark ? "#04202f" : "#083a55"}"/><stop offset="1" stop-color="${sea2}"/></linearGradient>
   </defs>
   <rect width="${W}" height="700" fill="url(#sky)"/>
   <circle cx="880" cy="180" r="74" fill="#e8f4ff" opacity="${dark ? 0.9 : 0.55}"/>
   <circle cx="880" cy="180" r="118" fill="#e8f4ff" opacity="0.14"/>
   ${clouds}${bolt}
   <rect y="660" width="${W}" height="1260" fill="url(#sea)"/>
-  ${waveRow(690, 16, "#155a7d", 0.8, 30)}${waveRow(760, 20, "#0f4a6b", 0.85, 140)}
-  ${waveRow(860, 24, "#0c3f5e", 0.9, 60)}
+  <rect y="654" width="${W}" height="7" fill="#cfeeff" opacity="${dark ? 0.4 : 0.62}"/>
+  <rect y="661" width="${W}" height="16" fill="#9fdcf5" opacity="0.22"/>
+  ${horizonFoam}
+  ${waveRow(700, 16, "#155a7d", 0.8, 30)}${foamCrests(700, 16, 30, 8)}
+  ${waveRow(775, 20, "#0f4a6b", 0.85, 140)}${foamCrests(775, 20, 140, 7)}
+  ${waveRow(880, 24, "#0c3f5e", 0.9, 60)}${foamCrests(880, 24, 60, 6)}
+  ${moonGlitter}${depthBands}
   ${rays}${bubbles}
   <path d="M 0 1920 L 0 1810 L 190 1760 L 380 1830 L 620 1770 L 850 1840 L 1080 1780 L 1080 1920 Z" fill="#03141f"/>
   ${weed}
@@ -143,69 +163,9 @@ export function waterFG(y = 1040) {
 }
 
 // ---------- serpente: segmentos, barbatana, cauda, cabeça, mandíbula
-export function segmentArt(pal, variant = 0) {
-  // r3: corpo continuo (mesmo tom, contorno fino) — antes lia como contas
-  return `<g>
-    <ellipse rx="54" ry="72" fill="${pal.color}" stroke="${pal.deep}" stroke-width="3"/>
-    <path d="M -42 30 A 48 62 0 0 0 42 30 A 54 46 0 0 1 -42 30 Z" fill="${pal.belly}" opacity="0.35"/>
-    <path d="M -34 -40 A 44 58 0 0 1 30 -48" fill="none" stroke="${pal.belly}" stroke-width="6" stroke-linecap="round" opacity="0.4"/>
-    <path d="M -44 8 A 50 64 0 0 1 44 8" fill="none" stroke="${pal.deep}" stroke-width="3.5" opacity="0.28"/>
-    <ellipse cx="-18" cy="-40" rx="16" ry="8" fill="#ffffff" opacity="0.13" transform="rotate(-24 -18 -40)"/>
-  </g>`;
-}
-export function finArt(pal, armored = false) {
-  if (armored) return `<g><path d="M -42 6 L 0 -74 L 46 8 L 14 20 L -16 20 Z" fill="#5b7d8c" stroke="#22343f" stroke-width="6" stroke-linejoin="round"/>
-    <path d="M 0 -74 L 2 16" stroke="#2c4656" stroke-width="6"/></g>`;
-  return `<g><path d="M -44 8 Q -6 -82 48 4 Q 4 -22 -44 8 Z" fill="${pal.fin}" stroke="${pal.deep}" stroke-width="6" stroke-linejoin="round" opacity="0.95"/>
-    <path d="M -30 -2 Q 0 -52 34 -4 M -14 2 Q 6 -34 26 0" fill="none" stroke="${pal.deep}" stroke-width="4" opacity="0.6"/></g>`;
-}
-export function tailArt(pal, armored = false) {
-  return `<g><path d="M 30 0 L -96 -86 Q -58 0 -96 86 Z" fill="${armored ? "#5b7d8c" : pal.fin}" stroke="${pal.deep}" stroke-width="7" stroke-linejoin="round"/>
-    <path d="M 18 0 L -78 -58 M 18 0 L -70 0 M 18 0 L -78 58" stroke="${pal.deep}" stroke-width="5" opacity="0.65"/></g>`;
-}
+
 // Cabeça virada para +x (dir=1) ou espelhada (dir=-1). Âncora = pescoço/dobradiça.
-export function headArt(species, dir = 1) {
-  const inner = species === "jor" ? `
-    <path d="M -104 -34 Q -128 -118 -62 -128 Q -86 -74 -58 -52 Q -96 -96 -128 -72 Q -104 -30 -84 6 Z" fill="${JOR.fin}" stroke="${JOR.deep}" stroke-width="6" stroke-linejoin="round"/>
-    <path d="M -96 -52 Q -30 -104 62 -84 Q 150 -66 188 -26 Q 196 -8 176 0 L 40 10 Q -60 16 -96 2 Q -118 -22 -96 -52 Z" fill="${JOR.color}" stroke="${JOR.deep}" stroke-width="8" stroke-linejoin="round"/>
-    <path d="M -70 -66 Q 30 -96 120 -62" fill="none" stroke="${JOR.belly}" stroke-width="9" stroke-linecap="round" opacity="0.7"/>
-    <path d="M 96 -78 Q 150 -64 182 -30" fill="none" stroke="${JOR.deep}" stroke-width="6" opacity="0.55"/>
-    <circle cx="150" cy="-42" r="7" fill="${JOR.deep}"/>
-    <circle cx="52" cy="-52" r="21" fill="#0b1020"/><circle cx="52" cy="-52" r="13" fill="${JOR.eye}"/>
-    <ellipse cx="52" cy="-52" rx="4.5" ry="11" fill="#0b1020"/><circle cx="58" cy="-60" r="4" fill="#fff"/>
-    <path d="M 18 -82 Q 58 -96 88 -76" fill="none" stroke="${JOR.deep}" stroke-width="10" stroke-linecap="round"/>
-    <polygon points="158,2 146,2 152,52" fill="#ffffff" stroke="#c9d6d2" stroke-width="2"/>
-    <polygon points="112,6 102,6 107,38" fill="#ffffff"/>
-    <polygon points="70,8 61,8 65,32" fill="#ffffff"/>
-    <path d="M -40 -30 A 60 60 0 0 1 -34 8 M -8 -44 A 66 66 0 0 1 -2 10" fill="none" stroke="${JOR.deep}" stroke-width="5" opacity="0.5"/>
-    <path d="M -18 -88 Q -34 -150 -78 -168 Q -52 -112 -44 -76 Z M 30 -92 Q 30 -156 -6 -186 Q 34 -140 52 -88 Z" fill="#ffd23f" stroke="${JOR.deep}" stroke-width="6" stroke-linejoin="round"/>
-    <circle cx="52" cy="-52" r="30" fill="${JOR.eye}" opacity="0.22"/>`
-  : `
-    <path d="M -92 -20 L -168 -96 L -128 -8 L -184 26 L -104 34 L -140 104 L -70 52 Z" fill="#5b7d8c" stroke="#22343f" stroke-width="7" stroke-linejoin="round"/>
-    <path d="M -100 -62 Q -16 -118 84 -96 Q 176 -76 202 -28 Q 210 -4 184 4 L 30 14 Q -72 16 -100 -6 Q -118 -34 -100 -62 Z" fill="${LEV.color}" stroke="${LEV.deep}" stroke-width="9" stroke-linejoin="round"/>
-    <path d="M -78 -76 Q -30 -104 34 -100 L 22 -66 Q -34 -70 -62 -48 Z M 48 -98 Q 112 -92 152 -58 L 118 -42 Q 78 -66 44 -64 Z" fill="#5b7d8c" stroke="#22343f" stroke-width="6" stroke-linejoin="round"/>
-    <circle cx="162" cy="-46" r="8" fill="${LEV.deep}"/>
-    <circle cx="58" cy="-56" r="22" fill="#0b1020"/><circle cx="58" cy="-56" r="14" fill="${LEV.eye}"/>
-    <ellipse cx="58" cy="-56" rx="5" ry="12" fill="#0b1020"/><circle cx="65" cy="-64" r="4" fill="#fff"/>
-    <path d="M 16 -92 L 96 -78 L 88 -60 L 26 -70 Z" fill="#22343f"/>
-    ${[176, 146, 116, 86, 56].map((x, i) => `<polygon points="${x},4 ${x - 17},4 ${x - 8},${44 - i * 4}" fill="#ffffff" stroke="#b9c9d8" stroke-width="2"/>`).join("")}
-    <path d="M 128 -6 Q 196 34 236 22 M 118 8 Q 176 62 224 66" fill="none" stroke="${LEV.belly}" stroke-width="7" stroke-linecap="round"/>
-    <path d="M -52 -38 A 64 64 0 0 1 -44 10 M -18 -52 A 70 70 0 0 1 -10 12" fill="none" stroke="${LEV.deep}" stroke-width="6" opacity="0.55"/>
-    ${[-30,16,62].map(x=>`<circle cx="${x}" cy="-84" r="10" fill="#ffd23f" stroke="#22343f" stroke-width="4"/>`).join("")}
-    <circle cx="58" cy="-56" r="31" fill="${LEV.eye}" opacity="0.22"/>`;
-  return `<g transform="scale(${dir} 1)">${inner}</g>`;
-}
-export function jawArt(species, dir = 1) {
-  const pal = species === "jor" ? JOR : LEV;
-  const teeth = species === "jor"
-    ? [140, 104, 68].map((x) => `<polygon points="${x},26 ${x - 12},26 ${x - 6},2" fill="#ffffff"/>`).join("")
-    : [168, 136, 104, 72, 42].map((x, i) => `<polygon points="${x},30 ${x - 16},30 ${x - 8},${-2 + i * 2}" fill="#ffffff" stroke="#b9c9d8" stroke-width="2"/>`).join("");
-  const inner = `
-    <path d="M -78 4 Q 30 -6 168 12 Q 196 18 182 34 Q 90 62 -34 52 Q -88 44 -78 4 Z" fill="${pal.dark}" stroke="${pal.deep}" stroke-width="8" stroke-linejoin="round"/>
-    <path d="M -30 44 Q 70 54 150 34" fill="none" stroke="${pal.belly}" stroke-width="8" stroke-linecap="round" opacity="0.8"/>
-    ${teeth}`;
-  return `<g transform="scale(${dir} 1)">${inner}</g>`;
-}
+
 export function tongueArt() {
   return `<g><path d="M 0 0 L 92 4 M 92 4 L 126 -14 M 92 4 L 128 20" fill="none" stroke="#ff4d6d" stroke-width="9" stroke-linecap="round"/></g>`;
 }
@@ -328,12 +288,62 @@ export function sineWaveArt(dir,color){return `<g transform="scale(${dir} 1)" fi
 export function spiralWaveArt(color){return `<g fill="none" stroke-linecap="round"><path d="${Array.from({length:73},(_,k)=>{const a=k/72*Math.PI*5,r=18+k*3.4;return (k?"L":"M")+(Math.cos(a)*r).toFixed(0)+","+(Math.sin(a)*r*0.85).toFixed(0)}).join(" ")}" stroke="${color}" stroke-width="15" opacity="0.9"/><path d="${Array.from({length:73},(_,k)=>{const a=k/72*Math.PI*5+0.7,r=18+k*3.4;return (k?"L":"M")+(Math.cos(a)*r).toFixed(0)+","+(Math.sin(a)*r*0.85).toFixed(0)}).join(" ")}" stroke="#ffffff" stroke-width="6" opacity="0.8"/></g>`;}
 export function surfaceRingArt(color){return `<g fill="none" stroke-linecap="round">${[150,235,325].map((r,i)=>`<path d="${Array.from({length:49},(_,k)=>{const a=k/48*Math.PI*2,rr=r+Math.sin(a*6+i)*12;return (k?"L":"M")+(Math.cos(a)*rr).toFixed(0)+","+(Math.sin(a)*rr*0.24).toFixed(0)}).join(" ")} Z" stroke="${i===1?"#ffffff":color}" stroke-width="${13-i*3}" opacity="${0.9-i*0.2}"/>`).join("")}</g>`;}
 // Camada do meio: fileiras de ondas senoidais distantes + chuva + perspectiva
-export function midSeaArt(){const row=(y,amp,c,o,ph)=>`<path d="${Array.from({length:61},(_,k)=>{const x=-660+k*22;return (k?"L":"M")+x+","+(y+Math.sin(k/60*Math.PI*6+ph)*amp).toFixed(0)}).join(" ")} L660,${y+300} L-660,${y+300} Z" fill="${c}" opacity="${o}"/>`;
+// v6.1: crista de espuma em cada fileira e traços de superfície que alargam
+// para baixo (plano do mar em perspectiva, sem linhas convergindo no centro).
+export function midSeaArt(){const crest=(y,amp,ph)=>Array.from({length:61},(_,k)=>{const x=-660+k*22;return (k?"L":"M")+x+","+(y+Math.sin(k/60*Math.PI*6+ph)*amp).toFixed(0)}).join(" ");
+ const row=(y,amp,c,o,ph)=>`<path d="${crest(y,amp,ph)} L660,${y+300} L-660,${y+300} Z" fill="${c}" opacity="${o}"/>
+ <path d="${crest(y,amp,ph)}" fill="none" stroke="#dff6ff" stroke-width="5" stroke-linecap="round" opacity="0.38"/>`;
+ const dashes=[-205,-88,52,215].map((y,r)=>Array.from({length:9-r},(_,i)=>{
+   const w=34+r*30+(i%3)*16, x=-600+i*(1220/Math.max(1,8-r))+((i*41+r*67)%52);
+   return `<rect x="${x.toFixed(0)}" y="${y+((i*23)%26)}" width="${w}" height="${4+r*2}" rx="${2+r}" fill="#bfe8ff" opacity="${(0.2+r*0.05).toFixed(2)}"/>`;}).join("")).join("");
  return `<g>${row(-260,20,"#155a7d",0.55,0)}${row(-150,26,"#0f4a6b",0.6,2)}${row(-20,32,"#0c3f5e",0.65,4)}
- <g stroke="#bfe8ff" stroke-width="4" stroke-linecap="round" opacity="0.35">${Array.from({length:34},(_,i)=>{const x=-620+(i*173)%1240,y=-820+(i*211)%620;return `<path d="M${x},${y} L${x-26},${y+74}"/>`}).join("")}</g>
- <g stroke="#7fd4f2" stroke-width="4" opacity="0.22">${[-560,-360,-160,40,240,440,600].map(x=>`<path d="M0,-300 L${x},560"/>`).join("")}</g></g>`;}
+ ${dashes}
+ <g stroke="#bfe8ff" stroke-width="4" stroke-linecap="round" opacity="0.35">${Array.from({length:34},(_,i)=>{const x=-620+(i*173)%1240,y=-820+(i*211)%620;return `<path d="M${x},${y} L${x-26},${y+74}"/>`}).join("")}</g></g>`;}
 // Frente: cristas de espuma senoidais translúcidas na base (mais rápidas)
 export function fgSeaArt(){const crest=(y,amp,c,o,ph)=>`<path d="${Array.from({length:61},(_,k)=>{const x=-660+k*22;return (k?"L":"M")+x+","+(y+Math.sin(k/60*Math.PI*5+ph)*amp).toFixed(0)}).join(" ")} L660,980 L-660,980 Z" fill="${c}" opacity="${o}"/>
  <path d="${Array.from({length:61},(_,k)=>{const x=-660+k*22;return (k?"L":"M")+x+","+(y+Math.sin(k/60*Math.PI*5+ph)*amp).toFixed(0)}).join(" ")}" fill="none" stroke="#eafcff" stroke-width="8" opacity="0.42"/>`;
- return `<g>${crest(700,34,"#0e5a7d",0.45,1)}${crest(835,42,"#083d59",0.58,3.4)}
- ${Array.from({length:22},(_,i)=>`<circle cx="${-600+(i*197)%1200}" cy="${600+(i*89)%240}" r="${5+(i%4)*4}" fill="#eafcff" opacity="0.8"/>`).join("")}</g>`;}
+ return `<g>${crest(505,26,"#0e5a7d",0.3,2.2)}${crest(700,34,"#0e5a7d",0.45,1)}${crest(835,42,"#083d59",0.58,3.4)}
+ ${Array.from({length:22},(_,i)=>`<circle cx="${-600+(i*197)%1200}" cy="${470+(i*89)%370}" r="${5+(i%4)*4}" fill="#eafcff" opacity="0.8"/>`).join("")}</g>`;}
+
+// ---- v6.1: base/superfície do mar sob as serpentes (plano com profundidade)
+// Elipse de superfície em perspectiva atrás dos corpos: anéis de ondulação,
+// sombra de contato escura sob cada serpente, reflexo cintilante na cor de
+// cada uma (teal esq. / azul+laranja dir.) e espuma onde o corpo emerge.
+export function seaSurfaceArt(variant = "storm") {
+  const dark = variant === "dark";
+  const refl = (cx, colors) => Array.from({ length: 7 }, (_, i) => {
+    const w = 190 - i * 17, y = 58 + i * 27, x = cx - w / 2 + ((i * 31) % 40) - 20;
+    return `<rect x="${x.toFixed(0)}" y="${y}" width="${w}" height="${8 - Math.min(3, i * 0.5)}" rx="4" fill="${colors[i % colors.length]}" opacity="${(0.34 - i * 0.038).toFixed(2)}"/>`;
+  }).join("");
+  const foamAt = (cx) => Array.from({ length: 11 }, (_, i) => {
+    const a = (i / 10) * Math.PI, x = cx + Math.cos(a) * 168, y = 6 + Math.sin(a) * 40;
+    return `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${13 + (i % 4) * 6}" fill="#eafcff" opacity="${0.5 + (i % 3) * 0.14}"/>`;
+  }).join("");
+  const ripples = [548, 452, 352].map((rx, i) =>
+    `<ellipse rx="${rx}" ry="${Math.round(rx * 0.365)}" fill="none" stroke="#bfe8ff" stroke-width="${5 - i}" stroke-dasharray="${46 + i * 22} ${30 + i * 14}" opacity="${0.34 - i * 0.07}"/>`).join("");
+  return `<g>
+    <ellipse rx="566" ry="208" fill="${dark ? "#04202f" : "#0a4a68"}" opacity="0.42"/>
+    <ellipse rx="492" ry="178" fill="${dark ? "#062a3d" : "#0d5a7d"}" opacity="0.4"/>
+    <ellipse rx="402" ry="142" fill="${dark ? "#08344a" : "#12708f"}" opacity="0.34"/>
+    ${ripples}
+    <ellipse cx="-228" cy="46" rx="196" ry="46" fill="#010b14" opacity="0.42"/>
+    <ellipse cx="228" cy="46" rx="196" ry="46" fill="#010b14" opacity="0.42"/>
+    ${refl(-228, ["#2ee6c8", "#b8f1e4", "#12b5a5"])}
+    ${refl(228, ["#2ea8c9", "#9fd4e8", "#ff8a3d"])}
+    ${foamAt(-228)}${foamAt(228)}
+    ${Array.from({ length: 18 }, (_, i) => `<rect x="${-520 + (i * 127) % 1040}" y="${-118 + (i * 53) % 236}" width="${26 + (i % 4) * 14}" height="5" rx="2.5" fill="#dff6ff" opacity="${0.14 + (i % 3) * 0.07}"/>`).join("")}
+  </g>`;
+}
+// Faixa de espuma em primeiro plano (sobre a base dos corpos = imersão).
+export function seaFoamFrontArt() {
+  const band = Array.from({ length: 61 }, (_, k) => {
+    const x = -640 + k * (1280 / 60);
+    return (k ? "L" : "M") + x.toFixed(0) + "," + (Math.sin(k / 60 * Math.PI * 5 + 0.8) * 20).toFixed(0);
+  }).join(" ");
+  return `<g>
+    <path d="${band} L640,130 L-640,130 Z" fill="#083d59" opacity="0.34"/>
+    <path d="${band}" fill="none" stroke="#eafcff" stroke-width="9" stroke-linecap="round" opacity="0.5"/>
+    ${Array.from({ length: 26 }, (_, i) => `<circle cx="${-610 + (i * 103) % 1220}" cy="${-8 + (i * 37) % 58}" r="${6 + (i % 4) * 5}" fill="#eafcff" opacity="${0.45 + (i % 3) * 0.16}"/>`).join("")}
+  </g>`;
+}
+

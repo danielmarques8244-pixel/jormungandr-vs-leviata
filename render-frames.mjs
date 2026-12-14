@@ -4,8 +4,13 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { compileScene, evaluateScene, frameToSVG } from "@anime-studio/core";
 import { Resvg } from "@resvg/resvg-js";
 
+const charCache = {};
 export function loadScene(id) {
-  return compileScene(JSON.parse(readFileSync(`${id}.scene.json`, "utf8")), { characters: {} });
+  const doc = JSON.parse(readFileSync(`${id}.scene.json`, "utf8"));
+  const characters = {};
+  for (const [name, file] of Object.entries(doc.characters || {}))
+    characters[name] = charCache[file] ??= JSON.parse(readFileSync(file, "utf8"));
+  return compileScene(doc, { characters });
 }
 export function svgAt(scene, t) { return frameToSVG(evaluateScene(scene, t)); }
 export function pngAt(scene, t, width = 540) {
@@ -19,8 +24,8 @@ export function pngAt(scene, t, width = 540) {
 }
 const SAMPLES = [
   ["shot00a", 1.2], ["shot00a", 4.3], ["shot00b", 1.4], ["shot00c", 1.4],
-  ["shot01", 0.3], ["shot02", 2.0], ["shot04", 2.3], ["shot06", 1.8],
-  ["shot10", 2.5], ["shot11", 2.0], ["shot12", 3.2],
+  ["shot01", 0.3], ["shot04", 2.1], ["shot07", 2.8], ["shot10", 2.3],
+  ["shot11", 2.0], ["shot12", 3.2],
 ];
 if (import.meta.url === `file://${process.argv[1]}`) {
   const out = process.argv[2] || "frames";

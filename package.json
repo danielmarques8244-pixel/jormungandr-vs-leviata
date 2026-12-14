@@ -1,9 +1,9 @@
 {
-  "name": "video-jormungandr-vs-leviata-v5",
+  "name": "video-jormungandr-vs-leviata-v6",
   "version": "1.0.0",
   "license": "MIT",
   "type": "module",
-  "description": "Jörmungandr vs Leviatã v5 — roleta amarelo/preto, HUD de luta, serpentes segmentadas detalhadas, câmera afastada+zoom estratégico, 1080x1920 30fps 74s sem áudio",
+  "description": "v6 serpentes cartoon segmentadas, orbit camera, gancho 3s, roleta amarelo/preto, HUD, 1080x1920 30fps 74s sem audio",
   "scripts": {
     "build": "node build-shots.mjs",
     "validate": "node validate-scenes.mjs",
