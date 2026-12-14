@@ -208,5 +208,33 @@ sem explosão de especial conjunto. Assets canônicos intactos (byte-idênticos)
 - Leve narrado v6.3: vídeo 540x960 15fps novo + faixa de áudio reaproveitada
   da v6.2 (falas/tempos de impacto idênticos, SFX sincronizados).
 
-## Noite (2026-12-13, pilotos referência)
-Auditoria um a um no padrão noite; visual já no padrão, correção só de rugidos/SFX. Ver `RELATORIO-JORMUNGANDR-LEVIATA-NOITE.md`.
+## REFEITO 2026-12-14 (habilidades proprias + cenario vivo)
+
+- **10 habilidades PROPRIAS por personagem** em `habilidades.json`, cada uma com arte/efeito unico em `habilidades.mjs` (modulo canonico identico nos 4 projetos: a mesma habilidade tem o mesmo efeito em qualquer video; nada generico recolorido), rotulo com o nome na tela e fx do core no impacto.
+- **Ataque a todo momento**: habilidades disparam a cada ~1,9s nos shots de luta (descanso maximo ~2s, conferido no `validate-scenes.mjs`).
+- Cenario: mar 3D com chuva, espuma e bolhas em 3 profundidades sempre se movendo (ambienteFundo/Meio/Frente) + particulas; camera orbitando continua mantida.
+- Mantidos: 1080x1920, 30fps, 74s exatos, 15 shots, roleta dupla amarela-caveira/preta-ankh, cartao diagonal, HUD vida/status/especial, sem audio, CTA 'COMENTA A PROXIMA BATALHA!'.
+
+### JÖRMUNGANDR (nórdica) — 10 habilidades
+1. **Onda Colossal** (agua): Ergue o oceano inteiro numa parede de agua. Efeito: Parede de onda em arco com tres cristas de espuma e navios minusculos na crista, avancando e quebrando sobre o rival.
+2. **Mordida Venenosa** (veneno): Presas que injetam o veneno que mata deuses. Efeito: Par de presas curvas pingando gotas verdes que explodem numa nuvem toxica ao fechar.
+3. **Escamas Navalha** (corte): Escamas gigantes girando como laminas. Efeito: Leque de sete escamas afiadas em arco girando em trajetorias separadas ate o rival.
+4. **Aneis do Mundo** (aperto): Os aneis que abracam o mundo apertam. Efeito: Tres aneis concentricos de corpo de serpente com escamas fechando em espiral ao redor do rival.
+5. **Aperto Sem Piedade** (aperto): Enrola o corpo e esmaga sem soltar. Efeito: Espiral constritora grossa com a ponta da cauda chicoteando no centro do cerco.
+6. **Veneno que Escurece o Mar** (veneno): O veneno tinge o oceano de preto. Efeito: Mancha escura expansiva com bolhas verdes subindo e tentaculos de tinta se espalhando na agua.
+7. **Rabada Sismica** (impacto): A cauda bate e o mar racha. Efeito: Cauda gigante em chicote descendo em arco com rachadura luminosa e espuma na superficie.
+8. **Redemoinho do Abismo** (agua): Um vortice que suga tudo pro fundo. Efeito: Funil de agua em espiral descendente com destrocos e bolhas orbitando a borda.
+9. **Halito de Veneno** (veneno): Bafo toxico da serpente do mundo. Efeito: Cone de nevoa verde com gotas e caveirinhas de vapor saindo da boca em ondas.
+10. **Abraco Final do Mundo** (especial): O circulo do mundo se fecha de uma vez. Efeito: Anel gigante dourado-verde do corpo inteiro fechando como eclipse sobre o rival, com a cabeca no topo.
+
+### LEVIATÃ (bíblica) — 10 habilidades
+1. **Rugido das Profundezas** (som): O rugido que faz o abismo tremer. Efeito: Aneis sonoros grossos saindo da boca com bolhas estourando em sequencia.
+2. **Escamas Blindadas** (defesa): Escamas que nenhuma arma perfura. Efeito: Escudo hexagonal de escamas sobrepostas com brilho de aco e rebites, erguido na frente do corpo.
+3. **Mandibula de Pesadelo** (mordida): Mandibulas de pesadelo se fecham. Efeito: Mandibula superior e inferior gigantes cheias de dentes triangulares fechando sobre o rival.
+4. **Cauda que Agita o Mar** (agua): A cauda levanta o mar inteiro. Efeito: Leque de onda em forma de cauda de baleia com espuma nas pontas varrendo a superficie.
+5. **Cerco de Correnteza** (agua): Correntezas prendem a presa no abismo. Efeito: Quatro correntes de agua em espiral inversa enrolando o rival com espuma nas voltas.
+6. **Halito que Ferve o Mar** (fogo): O halito acende carvoes e ferve a agua. Efeito: Cone laranja de vapor superaquecido com brasas e bolhas fervendo na base.
+7. **Mergulho do Abismo** (mergulho): Some na profundidade onde nasceu. Efeito: Coluna de escuridao e bolhas subindo do fundo com olhos brilhando dentro dela.
+8. **Fervura do Mar** (fogo): A agua ao redor entra em ebulicao. Efeito: Campo de bolhas fervendo com vapor subindo em colunas ao redor do rival.
+9. **Olhos do Abismo** (terror): Dois olhos acendem na escuridao total. Efeito: Par de olhos amarelos gigantes surgindo de uma mancha de escuridao que cobre metade da tela.
+10. **Mordida Final** (especial): A mordida que rasga a escuridao. Efeito: Mandibula colossal fechando com a escuridao do abismo se fechando junto, dentes como estalactites.

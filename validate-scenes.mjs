@@ -216,8 +216,44 @@ if (!falas[14].fala.includes("Comenta a próxima batalha")) errors.push("CTA aus
   }
 }
 
-// noite: rugidos presentes no mix
-{ const mix = readFileSync("mix-audio.py", "utf8");
-  if ((mix.match(/roar\.wav/g) || []).length < 5) errors.push("noite: menos de 5 rugidos em mix-audio.py"); }
+// ---- REFEITO 2026-12-14: habilidades proprias + ambiente continuo ----
+{
+  const cat = JSON.parse(readFileSync("habilidades.json", "utf8"));
+  const { ARTE_HABILIDADE } = await import("./habilidades.mjs");
+  const todosIds = [];
+  for (const [slug, pers] of Object.entries(cat.personagens)) {
+    if (pers.habilidades.length !== 10)
+      errors.push(`habilidades: ${slug} tem ${pers.habilidades.length} != 10`);
+    const efeitos = new Set(pers.habilidades.map((h) => h.efeito));
+    if (efeitos.size !== 10) errors.push(`habilidades: ${slug} com efeito repetido (generico)`);
+    for (const h of pers.habilidades) {
+      todosIds.push(h.id);
+      if (!ARTE_HABILIDADE[h.id]) errors.push(`habilidades: sem arte propria p/ ${h.id}`);
+    }
+  }
+  const usados = new Set(Object.values(cat.usoPorShot).flatMap((u) => [u.a, u.b]).filter(Boolean));
+  for (const id of todosIds) if (!usados.has(id)) errors.push(`habilidades: ${id} nunca usada`);
+  for (const [id, dur] of SHOTS) {
+    if (!/^shot(0[1-9]|1[0-2])$/.test(id)) continue;
+    const doc = JSON.parse(readFileSync(`${id}.scene.json`, "utf8"));
+    const pids = (doc.props || []).map((p) => p.id);
+    for (const pid of ["ambienteFundo", "ambienteMeio", "ambienteFrente"])
+      if (!pids.includes(pid)) errors.push(`${id}: sem ${pid} (cenario vivo 3D)`);
+    const uso = cat.usoPorShot[id];
+    if (uso) for (const habId of [uso.a, uso.b].filter(Boolean))
+      if (!pids.some((p) => p.startsWith(`hab-${habId}-`)))
+        errors.push(`${id}: habilidade ${habId} nao disparou`);
+    if (uso) { // cadencia: ataque a cada ~1,9s, descanso maximo ~2s
+      const starts = pids.filter((p) => p.startsWith("hab-") && !p.startsWith("habLabel-"))
+        .map((pid) => (doc.tracks[`props.${pid}.opacity`] || []).find(([, v]) => v > 0.05)?.[0] ?? 99)
+        .sort((a, b) => a - b);
+      const pontos = [0, ...starts, dur];
+      for (let i = 1; i < pontos.length; i++)
+        if (pontos[i] - pontos[i - 1] > 2.15)
+          errors.push(`${id}: descanso de ${(pontos[i] - pontos[i - 1]).toFixed(2)}s sem ataque (>2s)`);
+    }
+  }
+}
+
 if (errors.length) { console.error("VALIDAÇÃO FALHOU:\n" + errors.join("\n")); process.exit(1); }
-console.log(`OK v6.3 movimento nivel Thor (viagem/antecipacao/knockback/orbita global/continuidade cabecas, sem explosao) + v6.2: profundidade parallax, continuidade camera/decapitacao, 15 cenas, total ${total.toFixed(2)}s, roleta/times, câmera afastada+zoom estratégico, HUD de luta, fx/particles, cabeças na margem, workflow sem cache:npm`);
+console.log(`OK v6.3 movimento nivel Thor (viagem/antecipacao/knockback/orbita global/continuidade cabecas, sem explosao) + v6.2: profundidade parallax, continuidade camera/decapitacao, 15 cenas, total ${total.toFixed(2)}s, roleta/times, câmera afastada+zoom estratégico, HUD de luta, fx/particles, cabeças na margem, workflow sem cache:npm + REFEITO 2026-12-14 (10 habilidades proprias/personagem, ambiente continuo, ataque a cada ~1,9s)`);

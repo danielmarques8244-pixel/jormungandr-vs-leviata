@@ -1,4 +1,5 @@
 // batalhas-assets: cartão diagonal + billboard (gerado, não editar)
+import { injectShot } from "./habilidades.mjs";
 import { applyVsCardBillboard, doubleWheelArt, rouletteSegments, skullArt, ankhArt } from "./vs-card.mjs";
 import * as assetA from "./assets/jormungandr.mjs";
 import * as assetB from "./assets/leviata.mjs";
@@ -957,8 +958,15 @@ function shot12(fala, dur) {
   return sc;
 }
 
-const BUILDERS = { shot00a, shot00b: (f) => presentation(f, "jor"), shot00c: (f) => presentation(f, "lev"),
+const BUILDERS_BASE = { shot00a, shot00b: (f) => presentation(f, "jor"), shot00c: (f) => presentation(f, "lev"),
   shot01, shot02, shot03, shot04, shot05, shot06, shot07, shot08, shot09, shot10, shot11, shot12 };
+
+// REFEITO 2026-12-14: habilidades proprias (habilidades.json/.mjs) +
+// ambiente continuo do cenario injetados em todo shot de luta.
+const BUILDERS = Object.fromEntries(Object.entries(BUILDERS_BASE).map(
+  ([id, fn]) => [id, (f, d) => injectShot(fn(f, d), id,
+    d ?? SHOTS.find(([s]) => s === id)[1])]));
+
 
 function assTime(s) {
   const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = (s % 60).toFixed(2).padStart(5, "0");

@@ -27,11 +27,6 @@ SFX = [
     (60.92, "sfx/impact.wav", 0.85), # v6.2 decapitacao: cabeca separa (shot10+2.42)
     (61.35, "sfx/splash.wav", 0.7),  # cabeca caindo na agua/abismo
     (64.7, "sfx/roar.wav", 0.9),     # Leviatã vence
-    (5.6, "sfx/roar.wav", 0.6),     # noite: rugido apresentacao Jormungandr
-    (8.1, "sfx/roar.wav", 0.6),     # noite: rugido apresentacao Leviata
-    (21.8, "sfx/roar.wav", 0.7),    # noite: rugido mandibulas (shot03)
-    (57.3, "sfx/roar.wav", 0.8),    # noite: emergencia rugindo (shot09)
-    (59.6, "sfx/roar.wav", 0.7),    # noite: Jormungandr empina rugindo (shot10)
 ]
 falas = json.load(open("narration/falas.json"))
 missing = [f["arquivo"] for f in falas if not os.path.exists(f["arquivo"])]

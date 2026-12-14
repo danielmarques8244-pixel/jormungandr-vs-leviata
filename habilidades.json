@@ -1,0 +1,278 @@
+{
+  "projeto": "jormungandr-vs-leviata",
+  "versao": "refeito-2026-12-14",
+  "regra": "10 habilidades proprias por personagem; cada uma com efeito visual unico (arte propria em habilidades.mjs, nada generico recolorido); a mesma habilidade tem o mesmo efeito em qualquer video (Fafnir identico nos projetos 11 e 12). Ataque a cada ~1,9s nos shots de luta (descanso maximo ~2s).",
+  "temaCenario": "mar",
+  "ancoras": {
+    "a": [
+      330,
+      860
+    ],
+    "b": [
+      740,
+      860
+    ]
+  },
+  "personagens": {
+    "jormungandr": {
+      "nome": "JÖRMUNGANDR",
+      "mitologia": "nórdica",
+      "lado": "a",
+      "habilidades": [
+        {
+          "id": "onda-colossal",
+          "nome": "Onda Colossal",
+          "tipo": "agua",
+          "descricao": "Ergue o oceano inteiro numa parede de agua.",
+          "efeito": "Parede de onda em arco com tres cristas de espuma e navios minusculos na crista, avancando e quebrando sobre o rival.",
+          "movimento": "parede",
+          "cor": "#2e9ee8",
+          "fx": "splash"
+        },
+        {
+          "id": "mordida-venenosa",
+          "nome": "Mordida Venenosa",
+          "tipo": "veneno",
+          "descricao": "Presas que injetam o veneno que mata deuses.",
+          "efeito": "Par de presas curvas pingando gotas verdes que explodem numa nuvem toxica ao fechar.",
+          "movimento": "projetil",
+          "cor": "#39ff88",
+          "fx": "impact"
+        },
+        {
+          "id": "escamas-navalha",
+          "nome": "Escamas Navalha",
+          "tipo": "corte",
+          "descricao": "Escamas gigantes girando como laminas.",
+          "efeito": "Leque de sete escamas afiadas em arco girando em trajetorias separadas ate o rival.",
+          "movimento": "projetil",
+          "cor": "#7fd4f2",
+          "fx": "impact"
+        },
+        {
+          "id": "aneis-do-mundo",
+          "nome": "Aneis do Mundo",
+          "tipo": "aperto",
+          "descricao": "Os aneis que abracam o mundo apertam.",
+          "efeito": "Tres aneis concentricos de corpo de serpente com escamas fechando em espiral ao redor do rival.",
+          "movimento": "cerco",
+          "cor": "#2ea85e",
+          "fx": "shockwave"
+        },
+        {
+          "id": "aperto-sem-piedade",
+          "nome": "Aperto Sem Piedade",
+          "tipo": "aperto",
+          "descricao": "Enrola o corpo e esmaga sem soltar.",
+          "efeito": "Espiral constritora grossa com a ponta da cauda chicoteando no centro do cerco.",
+          "movimento": "espiral",
+          "cor": "#1f9d4d",
+          "fx": "shockwave"
+        },
+        {
+          "id": "veneno-que-escurece",
+          "nome": "Veneno que Escurece o Mar",
+          "tipo": "veneno",
+          "descricao": "O veneno tinge o oceano de preto.",
+          "efeito": "Mancha escura expansiva com bolhas verdes subindo e tentaculos de tinta se espalhando na agua.",
+          "movimento": "chao",
+          "cor": "#14532d",
+          "fx": "smoke"
+        },
+        {
+          "id": "rabada-sismica",
+          "nome": "Rabada Sismica",
+          "tipo": "impacto",
+          "descricao": "A cauda bate e o mar racha.",
+          "efeito": "Cauda gigante em chicote descendo em arco com rachadura luminosa e espuma na superficie.",
+          "movimento": "voo",
+          "cor": "#2e9ee8",
+          "fx": "shockwave"
+        },
+        {
+          "id": "redemoinho-do-abismo",
+          "nome": "Redemoinho do Abismo",
+          "tipo": "agua",
+          "descricao": "Um vortice que suga tudo pro fundo.",
+          "efeito": "Funil de agua em espiral descendente com destrocos e bolhas orbitando a borda.",
+          "movimento": "espiral",
+          "cor": "#0e5a8a",
+          "fx": "splash"
+        },
+        {
+          "id": "halito-de-veneno",
+          "nome": "Halito de Veneno",
+          "tipo": "veneno",
+          "descricao": "Bafo toxico da serpente do mundo.",
+          "efeito": "Cone de nevoa verde com gotas e caveirinhas de vapor saindo da boca em ondas.",
+          "movimento": "cone",
+          "cor": "#39ff88",
+          "fx": "smoke"
+        },
+        {
+          "id": "abraco-final-do-mundo",
+          "nome": "Abraco Final do Mundo",
+          "tipo": "especial",
+          "descricao": "O circulo do mundo se fecha de uma vez.",
+          "efeito": "Anel gigante dourado-verde do corpo inteiro fechando como eclipse sobre o rival, com a cabeca no topo.",
+          "movimento": "anel",
+          "cor": "#ffd23f",
+          "fx": "magicCircle"
+        }
+      ]
+    },
+    "leviata": {
+      "nome": "LEVIATÃ",
+      "mitologia": "bíblica",
+      "lado": "b",
+      "habilidades": [
+        {
+          "id": "rugido-das-profundezas",
+          "nome": "Rugido das Profundezas",
+          "tipo": "som",
+          "descricao": "O rugido que faz o abismo tremer.",
+          "efeito": "Aneis sonoros grossos saindo da boca com bolhas estourando em sequencia.",
+          "movimento": "cone",
+          "cor": "#bfe8ff",
+          "fx": "shockwave"
+        },
+        {
+          "id": "escamas-blindadas",
+          "nome": "Escamas Blindadas",
+          "tipo": "defesa",
+          "descricao": "Escamas que nenhuma arma perfura.",
+          "efeito": "Escudo hexagonal de escamas sobrepostas com brilho de aco e rebites, erguido na frente do corpo.",
+          "movimento": "pulso",
+          "cor": "#8fb8d8",
+          "fx": "sparkle"
+        },
+        {
+          "id": "mandibula-de-pesadelo",
+          "nome": "Mandibula de Pesadelo",
+          "tipo": "mordida",
+          "descricao": "Mandibulas de pesadelo se fecham.",
+          "efeito": "Mandibula superior e inferior gigantes cheias de dentes triangulares fechando sobre o rival.",
+          "movimento": "cerco",
+          "cor": "#e8f4ff",
+          "fx": "impact"
+        },
+        {
+          "id": "cauda-que-agita-o-mar",
+          "nome": "Cauda que Agita o Mar",
+          "tipo": "agua",
+          "descricao": "A cauda levanta o mar inteiro.",
+          "efeito": "Leque de onda em forma de cauda de baleia com espuma nas pontas varrendo a superficie.",
+          "movimento": "parede",
+          "cor": "#2e9ee8",
+          "fx": "splash"
+        },
+        {
+          "id": "cerco-de-correnteza",
+          "nome": "Cerco de Correnteza",
+          "tipo": "agua",
+          "descricao": "Correntezas prendem a presa no abismo.",
+          "efeito": "Quatro correntes de agua em espiral inversa enrolando o rival com espuma nas voltas.",
+          "movimento": "espiral",
+          "cor": "#35b6ff",
+          "fx": "splash"
+        },
+        {
+          "id": "halito-que-ferve",
+          "nome": "Halito que Ferve o Mar",
+          "tipo": "fogo",
+          "descricao": "O halito acende carvoes e ferve a agua.",
+          "efeito": "Cone laranja de vapor superaquecido com brasas e bolhas fervendo na base.",
+          "movimento": "cone",
+          "cor": "#ff7a2f",
+          "fx": "fire"
+        },
+        {
+          "id": "mergulho-do-abismo",
+          "nome": "Mergulho do Abismo",
+          "tipo": "mergulho",
+          "descricao": "Some na profundidade onde nasceu.",
+          "efeito": "Coluna de escuridao e bolhas subindo do fundo com olhos brilhando dentro dela.",
+          "movimento": "chao",
+          "cor": "#0b2a4a",
+          "fx": "splash"
+        },
+        {
+          "id": "fervura-do-mar",
+          "nome": "Fervura do Mar",
+          "tipo": "fogo",
+          "descricao": "A agua ao redor entra em ebulicao.",
+          "efeito": "Campo de bolhas fervendo com vapor subindo em colunas ao redor do rival.",
+          "movimento": "chao",
+          "cor": "#ffb03d",
+          "fx": "fire"
+        },
+        {
+          "id": "olhos-do-abismo",
+          "nome": "Olhos do Abismo",
+          "tipo": "terror",
+          "descricao": "Dois olhos acendem na escuridao total.",
+          "efeito": "Par de olhos amarelos gigantes surgindo de uma mancha de escuridao que cobre metade da tela.",
+          "movimento": "pulso",
+          "cor": "#ffd23f",
+          "fx": "aura"
+        },
+        {
+          "id": "mordida-final",
+          "nome": "Mordida Final",
+          "tipo": "especial",
+          "descricao": "A mordida que rasga a escuridao.",
+          "efeito": "Mandibula colossal fechando com a escuridao do abismo se fechando junto, dentes como estalactites.",
+          "movimento": "cerco",
+          "cor": "#ff4d6d",
+          "fx": "impact"
+        }
+      ]
+    }
+  },
+  "usoPorShot": {
+    "shot01": {
+      "a": "onda-colossal",
+      "b": "rugido-das-profundezas"
+    },
+    "shot02": {
+      "a": "mordida-venenosa",
+      "b": "escamas-blindadas"
+    },
+    "shot03": {
+      "a": "escamas-navalha",
+      "b": "mandibula-de-pesadelo"
+    },
+    "shot04": {
+      "a": "aneis-do-mundo",
+      "b": "cauda-que-agita-o-mar"
+    },
+    "shot05": {
+      "a": "aperto-sem-piedade",
+      "b": "cerco-de-correnteza"
+    },
+    "shot06": {
+      "a": "veneno-que-escurece",
+      "b": "halito-que-ferve"
+    },
+    "shot07": {
+      "a": "rabada-sismica",
+      "b": "mergulho-do-abismo"
+    },
+    "shot08": {
+      "a": "redemoinho-do-abismo",
+      "b": "fervura-do-mar"
+    },
+    "shot09": {
+      "a": "halito-de-veneno",
+      "b": "olhos-do-abismo"
+    },
+    "shot10": {
+      "a": "abraco-final-do-mundo",
+      "b": "mordida-final"
+    },
+    "shot11": {
+      "a": null,
+      "b": "mordida-final"
+    }
+  }
+}
